@@ -60,6 +60,15 @@ jobs:
       - name: Copy demo and playground
         run: node scripts/doc/move-demo.js
 
+      - name: Build framework demos
+        run: |
+          pnpm run build:angular-demo
+          pnpm run build:svelte-demo
+          pnpm run build:react-demo
+          pnpm run build:vue-demo
+          pnpm run build:preact-demo
+          pnpm run build:solid-demo
+
       - name: Deploy to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
