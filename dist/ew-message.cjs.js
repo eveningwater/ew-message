@@ -87,8 +87,6 @@ const MESSAGE_WARNING_PREFIX = '[Message Warning]: ';
 const MESSAGE_TYPE_WARNING = `${MESSAGE_WARNING_PREFIX}Message type need not to pass!`;
 const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;
 
-const warn$1 = (...v) => console.warn(...v);
-
 // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
 const isObject$1 = (v) => utils.isShallowObject(v);
 // 包内 isDev 在构建期就把 false 折叠成了固定值（esm 恒 true、min 恒 false），
@@ -118,8 +116,7 @@ var util = /*#__PURE__*/Object.freeze({
     removeClass: utils.removeClass,
     removeNode: utils.removeElement,
     toArray: utils.toArray,
-    wrapperArrayValue: utils.wrapperArrayValue,
-    warn: warn$1
+    wrapperArrayValue: utils.wrapperArrayValue
 });
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
@@ -682,18 +679,17 @@ class Message {
 }
 
 const ewMessage = ((options = {}) => new Message(options));
-ewMessage.util = util;
 ewMessage.Message = Message;
 ewMessage.ewMessageEnumType = ewMessageEnumType;
 ewMessage.clearAll = (container) => Message.clearAll(container);
-const { hasOwn, isObject, isDev, warn } = util;
+const { hasOwn, isObject, isDev } = util;
 for (let key in typeMap) {
     ewMessage[key] = (option) => {
         const messageOption = normalizeOptions(option);
         if (isObject(option) &&
             hasOwn(option, 'type') &&
             isDev()) {
-            warn(MESSAGE_TYPE_WARNING);
+            console.warn(MESSAGE_TYPE_WARNING);
         }
         return new Message({ ...messageOption, type: key });
     };

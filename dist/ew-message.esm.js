@@ -92,8 +92,6 @@ const MESSAGE_POSITION_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Unknown posit
 const MESSAGE_DURATION_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Duration needs to be a positive number.`;
 const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;
 
-const warn$1 = (...v) => console.warn(...v);
-
 // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
 const isObject$1 = (v) => isShallowObject(v);
 // 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
@@ -123,8 +121,7 @@ var util = /*#__PURE__*/Object.freeze({
     removeClass: removeClass,
     removeNode: removeElement,
     toArray: toArray,
-    wrapperArrayValue: wrapperArrayValue,
-    warn: warn$1
+    wrapperArrayValue: wrapperArrayValue
 });
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
@@ -148,25 +145,25 @@ const normalizeOptions = (option) => {
     }
     if (!isMessageType(result.type)) {
         {
-            warn$1(MESSAGE_TYPE_INVALID_WARNING);
+            console.warn(MESSAGE_TYPE_INVALID_WARNING);
         }
         result.type = ewMessageEnumType.info;
     }
     if (!isString(result.content) && !isNode(result.content)) {
         {
-            warn$1(MESSAGE_CONTENT_PARAM_WARNING);
+            console.warn(MESSAGE_CONTENT_PARAM_WARNING);
         }
         result.content = "";
     }
     if (!isValidNumber(result.duration) || result.duration < 0) {
         if (explicitDuration) {
-            warn$1(MESSAGE_DURATION_INVALID_WARNING);
+            console.warn(MESSAGE_DURATION_INVALID_WARNING);
         }
         result.duration = defaultMessageOption.duration;
     }
     if (!isArray(result.removeClassName)) {
         {
-            warn$1(MESSAGE_REMOVE_CLASSNAME_WARNING);
+            console.warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
         }
         result.removeClassName = [];
     }
@@ -175,7 +172,7 @@ const normalizeOptions = (option) => {
     }
     if (!isArray(result.startClassName)) {
         {
-            warn$1(MESSAGE_STAERT_CLASSNAME_WARNING);
+            console.warn(MESSAGE_STAERT_CLASSNAME_WARNING);
         }
         result.startClassName = [];
     }
@@ -184,7 +181,7 @@ const normalizeOptions = (option) => {
     }
     if (!isMessagePosition(result.position)) {
         if (result.position !== undefined) {
-            warn$1(MESSAGE_POSITION_INVALID_WARNING);
+            console.warn(MESSAGE_POSITION_INVALID_WARNING);
         }
         result.position = defaultMessageOption.position;
     }
@@ -291,7 +288,7 @@ const checkContainer = (el) => {
         const container = $(el);
         if (!container) {
             {
-                warn$1(MESSAGE_CONTAINER_WARNING);
+                console.warn(MESSAGE_CONTAINER_WARNING);
             }
             return body;
         }
@@ -708,18 +705,17 @@ class Message {
 }
 
 const ewMessage = ((options = {}) => new Message(options));
-ewMessage.util = util;
 ewMessage.Message = Message;
 ewMessage.ewMessageEnumType = ewMessageEnumType;
 ewMessage.clearAll = (container) => Message.clearAll(container);
-const { hasOwn, isObject, isDev, warn } = util;
+const { hasOwn, isObject, isDev } = util;
 for (let key in typeMap) {
     ewMessage[key] = (option) => {
         const messageOption = normalizeOptions(option);
         if (isObject(option) &&
             hasOwn(option, 'type') &&
             isDev()) {
-            warn(MESSAGE_TYPE_WARNING);
+            console.warn(MESSAGE_TYPE_WARNING);
         }
         return new Message({ ...messageOption, type: key });
     };

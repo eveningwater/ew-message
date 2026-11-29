@@ -69,6 +69,7 @@
   "homepage": "https://eveningwater.github.io/ew-message/",
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@ew-color-picker/utils": "^2.0.17",
     "@rollup/plugin-alias": "^4.0.4",
     "@rollup/plugin-replace": "^5.0.7",
     "@rollup/plugin-typescript": "8.5.0",
@@ -104,7 +105,7 @@
       "webpack": "5.88.1"
     }
   },
-  "dependencies": {
-    "@ew-color-picker/utils": "2.0.16"
+  "peerDependencies": {
+    "@ew-color-picker/utils": "^2.0.17"
   }
 }

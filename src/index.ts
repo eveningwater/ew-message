@@ -8,7 +8,6 @@ import { ewMessageEnumType } from './const/enum';
 
 type ewMessageFunction = {
   (options?: ewMessageOption | string): Message;
-  util: typeof util;
   Message: typeof Message;
   ewMessageEnumType: typeof ewMessageEnumType;
   clearAll: (container?: string | HTMLElement) => Promise<void>;
@@ -18,13 +17,12 @@ type ewMessageFunction = {
 
 const ewMessage = ((options: ewMessageOption | string = {}) =>
   new Message(options)) as ewMessageFunction;
-ewMessage.util = util;
 ewMessage.Message = Message;
 ewMessage.ewMessageEnumType = ewMessageEnumType;
 ewMessage.clearAll = (container?: string | HTMLElement) =>
   Message.clearAll(container);
 
-const { hasOwn, isObject, isDev, warn } = util;
+const { hasOwn, isObject, isDev } = util;
 for (let key in typeMap) {
   ewMessage[key as ewMessageEnumType] = (option: ewMessageOption | string) => {
     const messageOption = normalizeOptions(option);
@@ -33,7 +31,7 @@ for (let key in typeMap) {
       hasOwn(option, 'type') &&
       isDev()
     ) {
-      warn(MESSAGE_TYPE_WARNING);
+      console.warn(MESSAGE_TYPE_WARNING);
     }
     return new Message({ ...messageOption, type: key as ewMessageEnumType });
   };

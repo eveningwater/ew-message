@@ -30,6 +30,12 @@ npm install ew-message
 yarn add ew-message
 ```
 
+`ew-message` 依赖 `@ew-color-picker/utils`，它被声明为 peer 依赖，不会重复打包。npm 7+ / pnpm 8+ 会自动安装；如果你的包管理器不会自动处理 peer 依赖，请一并安装：
+
+```bash
+npm install ew-message @ew-color-picker/utils
+```
+
 ### 引入
 
 ```js
@@ -188,6 +194,6 @@ import ewMessage, {
 - 0.1.7: 修复了 ts 类型的问题, 修复了无法关闭消息提示框的问题。
 - 0.1.8: 修复了消息提示框重定向位置的问题。
 - 0.1.9: 支持 SSR 安全导入；新增 onShow/onClose、update、clearAll、html、position、offset、gap、maxCount、zIndex、maxDuration、clickToClose、pauseOnHover、prefix；样式改为 CSS 变量并修复动画、无障碍与打包入口问题。
-- 0.1.10: 内置工具函数统一改用 `@ew-color-picker/utils`（破坏性变更：`addClass`/`hasClass`/`removeClass` 参数顺序调整为「元素, 类名」）；default/theme-first/theme-second 三套主题样式恢复独立编译；npm 发布改用 `files` 白名单；构建改用 `@rollup/plugin-typescript`。
+- 0.1.10: 内置工具函数统一改用 `@ew-color-picker/utils`，并将其改为 peer 依赖（破坏性变更：移除 `ewMessage.util`，工具函数请直接从 `@ew-color-picker/utils` 引入；`addClass`/`hasClass`/`removeClass` 参数顺序调整为「元素, 类名」）；default/theme-first/theme-second 三套主题样式恢复独立编译；npm 发布改用 `files` 白名单；构建改用 `@rollup/plugin-typescript`。
 
 更多详情参阅文档官网介绍[ew-message](https://eveningwater.github.io/ew-message/)。

@@ -1,10 +1,8 @@
 import { Message } from './core/core';
-import * as util from './utils/util';
 import { ewMessageOption } from './const/options';
 import { ewMessageEnumType } from './const/enum';
 type ewMessageFunction = {
     (options?: ewMessageOption | string): Message;
-    util: typeof util;
     Message: typeof Message;
     ewMessageEnumType: typeof ewMessageEnumType;
     clearAll: (container?: string | HTMLElement) => Promise<void>;

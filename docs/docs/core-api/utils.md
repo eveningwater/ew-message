@@ -4,14 +4,18 @@ sidebar_position: 1
 
 # 内置工具函数接口
 
-插件内部提供了一些工具函数可供调用，该工具函数定义在 ewMessage 的静态属性 util 上，我们可以通过如下代码来获取:
+插件内部使用的工具函数全部来自 `@ew-color-picker/utils`，该包是 `ew-message` 的 peer 依赖，不会重复打包或重复安装。使用前安装一次即可：
 
-```ts
-const util = ewMessage.util;
-// 以下的util均指这里
+```bash
+npm i @ew-color-picker/utils
 ```
 
-以下是部分工具函数描述，具体以代码为准。这些函数均由 `@ew-color-picker/utils` 提供，个别函数为兼容历史用法做了参数适配。
+```ts
+import * as util from '@ew-color-picker/utils';
+// 以下的 util 均指这里
+```
+
+以下是部分工具函数描述，具体以 `@ew-color-picker/utils` 代码为准。
 
 ## isFunction
 
@@ -35,17 +39,17 @@ util.isDom(div); // true;
 util.isDom(1); // false;
 ```
 
-## isObject
+## isShallowObject
 
-该工具函数表示判断是否是一个对象，传入一个需要判断的参数。如:
+该工具函数表示判断是否是一个对象（数组也算），传入一个需要判断的参数。如:
 
 ```ts
-util.isObject({}); // true;
-util.isObject([]); // true;
-util.isObject(function () {
+util.isShallowObject({}); // true;
+util.isShallowObject([]); // true;
+util.isShallowObject(function () {
   console.log(1);
 }); // false;
-util.isObject(111); // false;
+util.isShallowObject(111); // false;
 ```
 
 ## isString
@@ -57,22 +61,14 @@ util.isString('111'); // true;
 util.isString(111); // false
 ```
 
-## isNumber(0.0.7 版本新增)
+## isValidNumber
 
-该工具函数表示判断是否是一个数值，传入一个需要判断的参数。如:
-
-```ts
-util.isNumber(123); // true;
-util.isNumber(NaN); // false;
-util.isNumber('1111'); // false
-```
-
-## warn
-
-该函数表示在控制台打印一些警告信息，传入一个需要打印的信息字符串。如:
+该工具函数表示判断是否是一个有效数值（排除 `NaN`），传入一个需要判断的参数。如:
 
 ```ts
-util.warn('warning: this is not a function');
+util.isValidNumber(123); // true;
+util.isValidNumber(NaN); // false;
+util.isValidNumber('1111'); // false
 ```
 
 ## hasOwn
@@ -114,12 +110,12 @@ util.$$('.child', app);
 util.$$('.child');
 ```
 
-## createElement(0.0.8 新增)
+## createByTemplate
 
 该工具函数用于根据模板字符串创建一个 `DocumentFragment`，模板字符串可以带入子元素，如:
 
 ```ts
-const fragment = util.createElement(`<div><span></span></div>`);
+const fragment = util.createByTemplate(`<div><span></span></div>`);
 console.log(fragment); // DocumentFragment，可通过 appendChild 挂载
 ```
 
@@ -141,13 +137,13 @@ const app = util.$('#app');
 util.hasClass(app, 'app'); // true 或 false
 ```
 
-## removeNode
+## removeElement
 
 该工具函数用于移除一个 DOM 节点，内部会优先使用父节点移除，必要时回退到 `remove()`，如:
 
 ```ts
 const app = util.$('#app');
-util.removeNode(app);
+util.removeElement(app);
 ```
 
 ## addClass(0.0.9 新增)
@@ -208,19 +204,11 @@ const test = document.getElementById('test');
 util.isRemoveNode(test); // true
 ```
 
-## isDev(0.1.9 新增)
-
-该工具函数用于判断当前是否处于开发环境，内部读取 `__DEV__`，在未定义时安全返回 `false`。如:
-
-```ts
-util.isDev(); // 开发环境为 true，生产环境为 false
-```
-
-## isNodeContent(0.1.9 新增)
+## isNode
 
 该工具函数用于判断一个值是否是 DOM 节点，常用于 `content` 是否可以直接挂载。SSR 环境下不会访问 `Node` 全局变量。如:
 
 ```ts
-util.isNodeContent(document.createElement('span')); // true
-util.isNodeContent('text'); // false
+util.isNode(document.createElement('span')); // true
+util.isNode('text'); // false
 ```

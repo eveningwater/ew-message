@@ -4,14 +4,18 @@ sidebar_position: 1
 
 # Built-in util method api
 
-The plugin provides some util functions for calling. The util function is defined on the static property util of ewMessage. We can get it through the following code:
+All util functions used internally by the plugin come from `@ew-color-picker/utils`, which is a peer dependency of `ew-message`, so it is never bundled or installed twice. Install it once before use:
+
+```bash
+npm i @ew-color-picker/utils
+```
 
 ```ts
-const util = ewMessage.util;
+import * as util from '@ew-color-picker/utils';
 // The following util refers to here
 ```
 
-The following is a description of some util functions. Please refer to the code for details. All of them are provided by `@ew-color-picker/utils`, with a few wrapped for backward-compatible signatures.
+The following is a description of some util functions. Please refer to the `@ew-color-picker/utils` code for details.
 
 ## isFunction
 
@@ -35,17 +39,17 @@ util.isDom(div); // true;
 util.isDom(1); // false;
 ```
 
-## isObject
+## isShallowObject
 
-This utility function determines whether it is an object and passes in a parameter to be determined. For example:
+This utility function determines whether it is an object (arrays included) and passes in a parameter to be determined. For example:
 
 ```ts
-util.isObject({}); // true;
-util.isObject([]); // true;
-util.isObject(function () {
+util.isShallowObject({}); // true;
+util.isShallowObject([]); // true;
+util.isShallowObject(function () {
 console.log(1);
 }); // false;
-util.isObject(111); // false;
+util.isShallowObject(111); // false;
 ```
 
 ## isString
@@ -57,22 +61,14 @@ util.isString('111'); // true;
 util.isString(111); // false
 ```
 
-## isNumber(New in version 0.0.7)
+## isValidNumber
 
-This utility function indicates whether it is a number, and passes in a parameter to be judged. For example:
-
-```ts
-util.isNumber(123); // true;
-util.isNumber(NaN); // false;
-util.isNumber('1111'); // false
-```
-
-## warn
-
-This function indicates printing some warning information in the console, and passes in a string of information to be printed. For example:
+This utility function indicates whether it is a valid number (excluding `NaN`), and passes in a parameter to be judged. For example:
 
 ```ts
-util.warn('warning: this is not a function');
+util.isValidNumber(123); // true;
+util.isValidNumber(NaN); // false;
+util.isValidNumber('1111'); // false
 ```
 
 ## hasOwn
@@ -114,12 +110,12 @@ util.$$('.child', app);
 util.$$('.child');
 ```
 
-## createElement(new in 0.0.8)
+## createByTemplate
 
 This util function creates a `DocumentFragment` from a template string. The template can include child elements, such as:
 
 ```ts
-const fragment = util.createElement(`<div><span></span></div>`);
+const fragment = util.createByTemplate(`<div><span></span></div>`);
 console.log(fragment); // DocumentFragment, mount it with appendChild
 ```
 
@@ -141,13 +137,13 @@ const app = util.$('#app');
 util.hasClass(app, 'app'); // true or false
 ```
 
-## removeNode
+## removeElement
 
 This util function removes a DOM node. It prefers removing through the parent element and falls back to `remove()`:
 
 ```ts
 const app = util.$('#app');
-util.removeNode(app);
+util.removeElement(app);
 ```
 
 ## addClass(new in 0.0.9)
@@ -208,19 +204,11 @@ const test = document.getElementById('test');
 util.isRemoveNode(test); // true
 ```
 
-## isDev (new in 0.1.9)
-
-This util function checks whether the current environment is development. It reads `__DEV__` and safely returns `false` when it is undefined.
-
-```ts
-util.isDev(); // true in development, false in production
-```
-
-## isNodeContent (new in 0.1.9)
+## isNode
 
 This util function checks whether a value is a DOM node, commonly used to decide whether `content` can be appended directly. It does not touch the `Node` global in SSR.
 
 ```ts
-util.isNodeContent(document.createElement('span')); // true
-util.isNodeContent('text'); // false
+util.isNode(document.createElement('span')); // true
+util.isNode('text'); // false
 ```

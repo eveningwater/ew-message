@@ -27,8 +27,7 @@ import {
   isNumber,
   isObject,
   isString,
-  on,
-  warn
+  on
 } from "../utils/util";
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
@@ -61,28 +60,28 @@ export const normalizeOptions = (
 
   if (!isMessageType(result.type)) {
     if (isDev()) {
-      warn(MESSAGE_TYPE_INVALID_WARNING);
+      console.warn(MESSAGE_TYPE_INVALID_WARNING);
     }
     result.type = ewMessageEnumType.info;
   }
 
   if (!isString(result.content) && !isNodeContent(result.content)) {
     if (isDev()) {
-      warn(MESSAGE_CONTENT_PARAM_WARNING);
+      console.warn(MESSAGE_CONTENT_PARAM_WARNING);
     }
     result.content = "";
   }
 
   if (!isNumber(result.duration) || result.duration < 0) {
     if (isDev() && explicitDuration) {
-      warn(MESSAGE_DURATION_INVALID_WARNING);
+      console.warn(MESSAGE_DURATION_INVALID_WARNING);
     }
     result.duration = defaultMessageOption.duration;
   }
 
   if (!isArray(result.removeClassName)) {
     if (isDev()) {
-      warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
+      console.warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
     }
     result.removeClassName = [];
   } else {
@@ -91,7 +90,7 @@ export const normalizeOptions = (
 
   if (!isArray(result.startClassName)) {
     if (isDev()) {
-      warn(MESSAGE_STAERT_CLASSNAME_WARNING);
+      console.warn(MESSAGE_STAERT_CLASSNAME_WARNING);
     }
     result.startClassName = [];
   } else {
@@ -100,7 +99,7 @@ export const normalizeOptions = (
 
   if (!isMessagePosition(result.position)) {
     if (isDev() && result.position !== undefined) {
-      warn(MESSAGE_POSITION_INVALID_WARNING);
+      console.warn(MESSAGE_POSITION_INVALID_WARNING);
     }
     result.position = defaultMessageOption.position;
   }
@@ -225,7 +224,7 @@ export const checkContainer = (el?: string | HTMLElement): HTMLElement => {
     const container = $(el);
     if (!container) {
       if (isDev()) {
-        warn(MESSAGE_CONTAINER_WARNING);
+        console.warn(MESSAGE_CONTAINER_WARNING);
       }
       return body;
     }

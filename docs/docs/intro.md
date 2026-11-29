@@ -18,6 +18,8 @@ npm install ew-message
 yarn add ew-message
 ```
 
+`@ew-color-picker/utils` 是 peer 依赖，npm 7+ / pnpm 8+ 会自动安装，无需额外处理。
+
 ### 引入
 
 ```js
