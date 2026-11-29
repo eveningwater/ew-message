@@ -6,74 +6,171 @@
 ![npm](https://img.shields.io/npm/dw/ew-message)
 ![npm](https://img.shields.io/npm/dt/ew-message)
 [![GitHub stars](https://img.shields.io/github/stars/eveningwater/ewMessage.svg?color=#42b983)](https://github.com/eveningwater/ew-message/stargazers)
-[![GitHub stars](https://img.shields.io/github/forks/eveningwater/ewMessage.svg)](https://github.com/eveningwater/ew-message/network/members)
+[![GitHub stars](https://github.com/eveningwater/ewMessage/network/members)](https://github.com/eveningwater/ewMessage/network/members)
 
 一个基于 typescript 而封装的消息提示框插件。
+
+## 特性
+
+- 支持 `info`、`success`、`warning`、`error`、`loading` 五种类型
+- 支持自动关闭、手动关闭、点击关闭、悬停暂停、动画进出场
+- 支持位置、偏移、间距、层级、同容器消息数量限制
+- 内容默认按纯文本渲染，可通过 `html: true` 开启 HTML
+- 全量 CSS 变量主题，支持自定义类名前缀
+- 支持 SSR 环境安全导入
+- 内置无障碍语义（`role` / `aria-live` / 键盘关闭）
 
 ## 安装与使用
 
 ### 安装
 
-```
-npm install ew-message --save-dev//或者 yarn add ew-message
+```bash
+npm install ew-message
+# 或者
+yarn add ew-message
 ```
 
 ### 引入
 
 ```js
-<script src="./dist/ew-message.min.js"></script>
+import ewMessage from 'ew-message';
+// 样式需要显式引入
+import 'ew-message/style.css';
 ```
 
-消息提示框插件如下:
+也支持 CDN：
+
+```html
+<link rel="stylesheet" href="https://www.unpkg.com/ew-message/dist/ew-message.min.css" />
+<script src="https://www.unpkg.com/ew-message/dist/ew-message.min.js"></script>
+```
+
+### 基础用法
 
 ```js
-const msg1 = ewMessage('默认消息提示框');
-const msg1 = ewMessage({
-  content: '默认消息提示框'
+const msg = ewMessage('默认消息提示框');
+const msg2 = ewMessage({
+  content: '默认消息提示框',
+  type: 'success'
 });
+// 快捷方法
+ewMessage.success('操作成功');
+ewMessage.error({ content: '操作失败', position: 'top-right' });
 ```
 
-option 配置对象有如下参数:
+## 配置项
 
 ```ts
 interface ewMessageOption {
-  content: string; //消息提示框内容，必传参数
-  center?: boolean; //消息提示框内容是否居中
-  type?: string; //消息提示框类型，有四种: info,success,warning,error
-  duration?: number; //消息提示框消失时间
-  showClose?: boolean; //是否显示关闭按钮
-  showTypeIcon?: boolean; // 是否显示类型图标，默认为true
-  typeIcon?: string; // 自定义类型图标
-  closeIcon?: string; // 自定义关闭按钮图标
-  container?: string | HTMLElement; // 挂载元素
-  removeClassName?: string[]; // 移除消息提示框动画类名，目前内置动画类名值: fadeOut与scaleDown
-  startClassName?: string[]; // 添加消息提示框动画类名，目前内置动画类名值: fadeIn与scaleUp
-  top?: number; // 用于自定义配置每个消息提示框的top偏移值
+  content?: string | Node;
+  center?: boolean;
+  type?: 'info' | 'success' | 'warning' | 'error' | 'loading';
+  duration?: number;
+  showClose?: boolean;
+  showTypeIcon?: boolean;
+  typeIcon?: string;
+  closeIcon?: string;
+  container?: string | HTMLElement;
+  removeClassName?: string[];
+  startClassName?: string[];
+  top?: number | string;
+  html?: boolean;
+  position?: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right';
+  offset?: number | string;
+  gap?: number;
+  maxCount?: number;
+  zIndex?: number;
+  maxDuration?: number;
+  clickToClose?: boolean;
+  pauseOnHover?: boolean;
+  prefix?: string;
+  onShow?: (info: { type: string; content: string | Node }) => void;
+  onClose?: (info: {
+    type: string;
+    content: string | Node;
+    reason: 'timeout' | 'manual' | 'destroy' | 'maxCount';
+  }) => void;
 }
 ```
 
-> ps: 推荐使用导入样式文件的方式。
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `content` | `string \| Node` | `''` | 消息内容 |
+| `center` | `boolean` | `false` | 内容是否居中 |
+| `type` | `string` | `'info'` | 消息类型，未知值会回退为 `info` |
+| `duration` | `number` | `2000` | 自动关闭时间，`0` 表示常驻 |
+| `showClose` | `boolean` | `true` | 是否显示关闭按钮 |
+| `showTypeIcon` | `boolean` | `true` | 是否显示类型图标 |
+| `typeIcon` | `string` | - | 自定义类型图标（HTML 字符串） |
+| `closeIcon` | `string` | - | 自定义关闭图标（HTML 字符串） |
+| `container` | `string \| HTMLElement` | `document.body` | 挂载容器，构造时才获取 |
+| `removeClassName` | `string[]` | `[]` | 移除动画类名，内置 `fadeOut`、`scaleUp` |
+| `startClassName` | `string[]` | `[]` | 出现动画类名，内置 `fadeIn`、`scaleDown` |
+| `top` | `number \| string` | `25` | 兼容字段，等价于 `offset` |
+| `html` | `boolean` | `false` | 是否将 `content` 作为 HTML 解析 |
+| `position` | `string` | `'top'` | 出现位置，支持 `top` / `bottom` 及左右变体 |
+| `offset` | `number \| string` | `25` | 距离视口边缘的偏移量，支持 `px`、`%`、`rem` 等单位 |
+| `gap` | `number` | `10` | 相邻消息之间的间距（px） |
+| `maxCount` | `number` | `0` | 同容器最多保留的消息数量，`0` 为不限制 |
+| `zIndex` | `number` | `1000` | 消息层级 |
+| `maxDuration` | `number` | `0` | 自动关闭的最大时长，`0` 为不限制 |
+| `clickToClose` | `boolean` | `false` | 点击消息关闭 |
+| `pauseOnHover` | `boolean` | `false` | 鼠标悬停时暂停倒计时 |
+| `prefix` | `string` | `'ew-'` | 类名、图标、动画与 CSS 变量前缀 |
+| `onShow` | `function` | - | 消息显示后触发 |
+| `onClose` | `function` | - | 消息关闭后触发，包含关闭原因 |
 
-## cdn 引入
+## 实例方法
 
-```js
-//样式引入
-// CDN:https://www.unpkg.com/ew-message/dist/ew-message.min.css
-// CDN:https://www.unpkg.com/ew-message/dist/ew-message.min.js
+```ts
+const msg = ewMessage({ content: '更新内容', duration: 0 });
+
+msg.update({ content: '新内容', type: 'success' }); // 就地更新
+await msg.destroy(); // 销毁，返回 Promise
+await msg.destroy({ animate: true }); // 带动画销毁
 ```
 
-## 在组件中使用
+`Message.clearAll(container?)` / `ewMessage.clearAll(container?)` 可以清空指定容器内的全部消息：
 
-```js
-import ewMessage from 'ewMessage';
-//  导入样式
-import 'ew-message/dist/ew-message.min.css';
-const msg = ewMessage(option); //option为配置对象，详情见前述
+```ts
+import ewMessage, { Message } from 'ew-message';
+
+await Message.clearAll('#app');
+await ewMessage.clearAll();
 ```
 
-更多详情参阅文档官网介绍[ew-message](https://eveningwater.github.io/ew-message/);
+## 类型与导出
 
-# 更新日志
+```ts
+import ewMessage, {
+  Message,
+  ewMessageEnumType,
+  type ewMessageOption,
+  type ewMessagePosition,
+  type ewMessageCloseInfo
+} from 'ew-message';
+```
+
+## 主题定制
+
+样式已改为 CSS 变量，覆盖变量即可换肤，无需改选择器权重：
+
+```css
+:root {
+  --ew-message-min-width: 320px;
+  --ew-message-radius: 8px;
+  --ew-message-z-index: 2000;
+  --ew-message-bg: #fff;
+  --ew-message-border-color: #e5e6eb;
+  --ew-message-color: #1d2129;
+}
+```
+
+完整变量：`--ew-message-min-width`、`--ew-message-padding`、`--ew-message-radius`、`--ew-message-font-size`、`--ew-message-z-index`、`--ew-message-offset`、`--ew-message-horizontal-offset`、`--ew-message-icon-size`、`--ew-message-bg`、`--ew-message-border-color`、`--ew-message-color`。
+
+> 自定义 `prefix` 时，需要同步用 `$prefix` 重新编译 SCSS，否则运行时类名与样式不匹配。
+
+## 更新日志
 
 - 0.0.1 ~ 0.0.4: 添加了消息提示框的基本功能。
 - 0.0.5: 修改了 ts 类型导入。
@@ -84,10 +181,12 @@ const msg = ewMessage(option); //option为配置对象，详情见前述
 - 0.1.0: 修复了 ts 类型错误，新增了 messageZIndex 属性。
 - 0.1.1: 新增了 top 属性,新增了 startClassName 与 startClassNameSymbol 属性,新增了 removeClass 方法。
 - 0.1.2: 修改了销毁消息提示框逻辑,增加了 isArray、isRemoveNode 方法。
-- 0.1.3: 调整了代码结构，新增了position属性，新增了isUndef方法。
-- 0.1.4: 移除stylePrefix以及监听样式是否加载的逻辑。
-- 0.1.5: 移除了很多不必要的代码api和逻辑。
-- 0.1.6: 修复了ts类型的问题,优化了一些代码，完善了单元测试,新增了loading消息提示框。
-- 0.1.7: 修复了ts类型的问题, 修复了无法关闭消息提示框的问题。
+- 0.1.3: 调整了代码结构，新增了 position 属性，新增了 isUndef 方法。
+- 0.1.4: 移除 stylePrefix 以及监听样式是否加载的逻辑。
+- 0.1.5: 移除了很多不必要的代码 api 和逻辑。
+- 0.1.6: 修复了 ts 类型的问题,优化了一些代码，完善了单元测试,新增了 loading 消息提示框。
+- 0.1.7: 修复了 ts 类型的问题, 修复了无法关闭消息提示框的问题。
 - 0.1.8: 修复了消息提示框重定向位置的问题。
-- 0.1.8-beta.x: 一些优化。
+- 0.1.9: 支持 SSR 安全导入；新增 onShow/onClose、update、clearAll、html、position、offset、gap、maxCount、zIndex、maxDuration、clickToClose、pauseOnHover、prefix；样式改为 CSS 变量并修复动画、无障碍与打包入口问题。
+
+更多详情参阅文档官网介绍[ew-message](https://eveningwater.github.io/ew-message/)。

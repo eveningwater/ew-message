@@ -2,114 +2,158 @@
 @use 'theme/theme-second' as t;
 @use 'animation';
 
+$vp: '--#{v.$prefix}message-';
+
 .#{v.$prefix}message {
-  min-width: 300px;
-  border: 1px solid t.$infoBorderColor;
+  #{$vp}min-width: 300px;
+  #{$vp}padding: 10px 15px;
+  #{$vp}radius: 4px;
+  #{$vp}font-size: 14px;
+  #{$vp}z-index: 1000;
+  #{$vp}offset: 25px;
+  #{$vp}horizontal-offset: 25px;
+  #{$vp}icon-size: 1em;
+  #{$vp}bg: #{t.$infoBgColor};
+  #{$vp}border-color: #{t.$infoBorderColor};
+  #{$vp}color: #{t.$infoColor};
+
   position: fixed;
-  left: 50%;
-  background-color: t.$infoBgColor;
-  transform: translateX(-50%);
+  z-index: var(#{$vp}z-index);
+  min-width: var(#{$vp}min-width);
+  padding: var(#{$vp}padding);
+  border: 1px solid var(#{$vp}border-color);
+  border-radius: var(#{$vp}radius);
+  background-color: var(#{$vp}bg);
+  color: var(#{$vp}color);
+  font-size: var(#{$vp}font-size);
   display: flex;
   align-items: center;
-  padding: 10px 15px;
   overflow: hidden;
-  transition: transform 0.4s;
-  border-radius: 4px;
-  top: 25px;
   box-sizing: border-box;
   margin: 0;
-  z-index: 1000;
+  transition: transform 0.4s, opacity 0.4s;
+
   &-icon {
-    width: 1em;
-    height: 1em;
+    width: var(#{$vp}icon-size);
+    height: var(#{$vp}icon-size);
     margin-right: 5px;
+    flex-shrink: 0;
+    fill: currentColor;
+    color: inherit;
   }
+
   p {
-    padding: 0;
-    padding-right: 15px;
+    padding: 0 15px 0 0;
     line-height: 1;
-    font-size: 14px;
-    color: t.$infoColor;
+    font-size: inherit;
+    color: inherit;
     margin: 0;
   }
+
   &-close {
     position: absolute;
     top: 50%;
     right: 5px;
     transform: translateY(-50%);
     cursor: pointer;
-    color: t.$infoColor;
+    color: inherit;
     font-size: 20px;
     font-style: normal;
+    line-height: 1;
+    padding: 0;
+    border: 0;
+    background: none;
     &:hover,
     &:active {
-      color: t.$infoColor;
+      color: inherit;
+    }
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
     }
     &-icon {
       width: 1em;
       height: 1em;
+      fill: currentColor;
     }
   }
+
   &-center {
     justify-content: center;
   }
-  
+
   &-loading {
-    background-color: t.$loadingBgColor;
-    border-color: t.$loadingBorderColor;
-    p,
-    .#{v.$prefix}message-close {
-      color: t.$loadingColor;
-    }
-    .#{v.$prefix}message-close:hover,
-    .#{v.$prefix}message-close:active {
-      color: t.$loadingColor;
-    }
+    #{$vp}bg: #{t.$loadingBgColor};
+    #{$vp}border-color: #{t.$loadingBorderColor};
+    #{$vp}color: #{t.$loadingColor};
     &-icon {
-      animation: loadingCircle 1s infinite linear;
-      color: t.$loadingColor;
-      @keyframes loadingCircle {
-         100% {
-           transform: rotate(360deg);
-         }
-      }
-   }
+      animation: #{v.$prefix}message-loading 1s infinite linear;
+    }
   }
 
   &-success {
-    background-color: t.$successBgColor;
-    border-color: t.$successBorderColor;
-    p,
-    .#{v.$prefix}message-close {
-      color: t.$successColor;
-    }
-    .#{v.$prefix}message-close:hover,
-    .#{v.$prefix}message-close:active {
-      color: t.$successColor;
-    }
+    #{$vp}bg: #{t.$successBgColor};
+    #{$vp}border-color: #{t.$successBorderColor};
+    #{$vp}color: #{t.$successColor};
   }
+
   &-warning {
-    background-color: t.$warningBgColor;
-    border-color: t.$warningBorderColor;
-    p,
-    .#{v.$prefix}message-close {
-      color: t.$warningColor;
-    }
-    .#{v.$prefix}message-close:hover,
-    .#{v.$prefix}message-close:active {
-      color: t.$warningColor;
-    }
+    #{$vp}bg: #{t.$warningBgColor};
+    #{$vp}border-color: #{t.$warningBorderColor};
+    #{$vp}color: #{t.$warningColor};
   }
+
   &-error {
-    background-color: t.$errorBgColor;
-    border-color: t.$errorBorderColor;
-    p,
-    .#{v.$prefix}message-close {
-      color: t.$errorColor;
-    }
-    .#{v.$prefix}message-close:hover,
-    .#{v.$prefix}message-close:active {
-      color: t.$errorColor;
-    }
+    #{$vp}bg: #{t.$errorBgColor};
+    #{$vp}border-color: #{t.$errorBorderColor};
+    #{$vp}color: #{t.$errorColor};
+  }
+}
+
+.#{v.$prefix}message-top,
+.#{v.$prefix}message-bottom {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.#{v.$prefix}message-top {
+  top: var(#{$vp}offset);
+  bottom: auto;
+}
+
+.#{v.$prefix}message-bottom {
+  bottom: var(#{$vp}offset);
+  top: auto;
+}
+
+.#{v.$prefix}message-top-left,
+.#{v.$prefix}message-bottom-left {
+  left: var(#{$vp}horizontal-offset);
+  right: auto;
+  transform: none;
+}
+
+.#{v.$prefix}message-top-right,
+.#{v.$prefix}message-bottom-right {
+  right: var(#{$vp}horizontal-offset);
+  left: auto;
+  transform: none;
+}
+
+.#{v.$prefix}message-top-left,
+.#{v.$prefix}message-top-right {
+  top: var(#{$vp}offset);
+  bottom: auto;
+}
+
+.#{v.$prefix}message-bottom-left,
+.#{v.$prefix}message-bottom-right {
+  bottom: var(#{$vp}offset);
+  top: auto;
+}
+
+@keyframes #{v.$prefix}message-loading {
+  100% {
+    transform: rotate(360deg);
   }
 }

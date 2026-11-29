@@ -4,8 +4,6 @@ const alias = require('@rollup/plugin-alias');
 const replace = require('@rollup/plugin-replace');
 const node = require('rollup-plugin-node-resolve');
 const ts = require('rollup-plugin-typescript');
-const scss = require('rollup-plugin-scss');
-// const svg = require('rollup-plugin-url');
 const banner =
   '/*!\n' +
   ` * ewMeassage.js v${version.version}\n` +
@@ -17,16 +15,23 @@ const resolve = (p) => path.resolve(__dirname, '../', p);
 
 const builds = {
   'ewMessage-umd-dev': {
-    entry: resolve('src/index.ts'),
+    entry: resolve('src/umd.ts'),
     dest: resolve('dist/ew-message.js'),
     format: 'umd',
     env: 'development',
     banner,
   },
   'ewMessage-umd-build': {
-    entry: resolve('src/index.ts'),
+    entry: resolve('src/umd.ts'),
     dest: resolve('dist/ew-message.min.js'),
     format: 'umd',
+    env: 'production',
+    banner,
+  },
+  'ewMessage-cjs-build': {
+    entry: resolve('src/umd.ts'),
+    dest: resolve('dist/ew-message.cjs.js'),
+    format: 'cjs',
     env: 'production',
     banner,
   },
@@ -54,26 +59,14 @@ function genConfig(name) {
         entries: Object.assign({}, opts.alias),
       }),
       ts(),
-      scss({
-        include: ['/**/*.css', '/**/*.scss', '/**/*.sass'],
-        output: 'dist/ew-message-ts.min.css',
-        failOnError: true,
-        outputStyle: 'compressed', //压缩
-      }),
       node(),
-      // svg({
-      //   include: ['**/*.svg'],
-      //   destDir: 'dist/icons',
-      //   fileName: "[dirname][hash][extname]",
-      //   emitFiles: true,
-      // })
     ].concat(opts.plugins || []),
     output: {
       file: opts.dest,
       format: opts.format,
       banner: opts.banner,
       name: opts.moduleName || 'ewMessage',
-      exports: 'auto',
+      exports: opts.format === 'esm' ? 'named' : 'default',
     },
   };
 

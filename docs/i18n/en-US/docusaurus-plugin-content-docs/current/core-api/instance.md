@@ -4,78 +4,104 @@ sidebar_position: 1
 
 # Instance attribute and instance method interface
 
-In addition to the attribute interface, we can also use some instance attributes and instance methods of the plug-in, which are summarized as follows.
+Besides options, the plugin exposes instance attributes and methods. The following is updated for 0.1.9.
 
-> ps: If not necessary, it is not recommended to use these instance attributes and instance methods.
+> ps: If not necessary, it is not recommended to use these attributes and methods directly.
 
 ## Instance attributes
 
 ### options
 
-Configuration object of the message. For example:
+The normalized options object with every optional field resolved. For example:
 
 ```ts
 const msg = ewMessage("This is a default message");
-console.log(msg.options); // { content:"This is a default message",... }
+console.log(msg.options); // { content: "This is a default message", type: "info", ... }
 ```
 
 ### el
 
-The root element of the message.
+The root element of the message. It becomes `null` after the message is closed or destroyed.
 
 ### closeBtnEl
 
-The closing element of the message.
+The close button element, or `null` when the close button is not shown.
 
 ### instances
 
-message element collection.
+The message elements in the current container (`NodeListOf<HTMLElement>`).
 
 ### container
 
-The mounting container element of the message, the default is document.body.
+The resolved mount container. Defaults to `document.body` when `container` is not provided, and is resolved when the message is constructed.
 
-## Instance method
+## Instance methods
 
-### destroy (new in version 0.0.6)
+### destroy (new in 0.0.6, returns a Promise since 0.1.9)
 
-This method will destroy the message instance immediately. For example:
+Destroys the message and returns `Promise<void>`. Removal is immediate by default; pass `{ animate: true }` to run the `removeClassName` animation first.
 
 ```ts
 const msg = ewMessage("This is a default message");
-msg.destroy(); // The page will no longer see the message
+await msg.destroy(); // destroy immediately
+await msg.destroy({ animate: true }); // destroy with animation
+```
+
+Destroying also clears timers, animation frames and event listeners, and fires `onClose({ reason: "destroy" })` once.
+
+### update (new in 0.1.9)
+
+Updates the current message in place without appending a new one, and returns the instance.
+
+```ts
+const msg = ewMessage({ content: "Before", duration: 0 });
+msg.update({ content: "After", type: "success" });
 ```
 
 ### render
 
-This method is the core method for rendering the message. It does not need to be used. If you are interested, please refer to the [source code](https://github.com/eveningwater/ew-message/blob/main/src/message.ts).
+The core rendering method. Passing options merges them into the current options and renders another message. It is usually not called directly.
 
 ### createMessage
 
-This method means creating an element of a message and returning the root element of the message. It does not need to be used. If you are interested, please refer to the [source code](https://github.com/eveningwater/ew-message/blob/main/src/message.ts).
+Creates the root element and returns `{ element, closeBtnEl }`. It is usually not called directly.
 
 ### setTop
 
-This method is used to set the top offset of the message. It is not necessary to use it. If you are interested, you can refer to the [source code](https://github.com/eveningwater/ew-message/blob/main/src/message.ts).
+Recalculates the offset of messages in the same container. Since 0.1.9 it writes the CSS variable `--ew-message-offset` instead of an inline `top`, so themes can override it.
 
 ### close
 
-This method is used to destroy a DOM element. Two parameters are passed in. The first parameter is the DOM element collection, the second parameter is the destruction time, which is a numerical value, and the third parameter indicates whether to eliminate it directly (if the removeClassName attribute is passed in and the value passed in is false, there will be an animation effect when destroying). Such as:
+Closes messages manually. Parameters:
+
+1. `nodes`: elements to close, defaults to the current message
+2. `time`: delay in ms, defaults to `0`
+3. `isDestroy`: skip animation and remove immediately, defaults to `false`
+4. `reason`: close reason, defaults to `manual`; one of `timeout` / `manual` / `destroy` / `maxCount`
 
 ```ts
 const msg = ewMessage("This is a default message");
-msg.close([msg.el], 1000); // Remove the element after 1s
-const msg = ewMessage({
-content: "This is a default message",
-removeClassName:["fadeOut"],
-});
-msg.close([msg.el], 1000, false); // Remove the element after 1s, and there will be animation effect when destroying
+msg.close([msg.el], 1000); // remove after 1s
+msg.close([msg.el], 0, false, "manual"); // remove immediately as a manual close
 ```
 
-### animationRemoveNode(New in 0.0.9)
+### animationRemoveNode (new in 0.0.9, returns a Promise since 0.1.9)
 
-This method is used to add animation when removing the message. It is not necessary to use it. If you are interested, please refer to the [source code](https://github.com/eveningwater/ew-message/blob/main/src/message.ts).
+Adds the leave animation and returns `Promise<void>`. It is usually not called directly.
 
 ### animationAddNode (new in 0.1.1)
 
-This method is used to add animation when the message appears. It is not necessary to use it. If you are interested, you can refer to the [source code](https://github.com/eveningwater/ew-message/blob/main/src/message.ts).
+Adds the enter animation. It is usually not called directly.
+
+## Static methods
+
+### Message.clearAll(container?)
+
+Clears every message in the given container and returns `Promise<void>`. `container` can be a selector string or a DOM element and defaults to `document.body`. It is also available as `ewMessage.clearAll(container?)`.
+
+```ts
+import ewMessage, { Message } from "ew-message";
+
+await Message.clearAll("#app");
+await ewMessage.clearAll();
+```

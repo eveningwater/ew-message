@@ -3,11 +3,17 @@ export const isNumber = (v: unknown): v is number => typeof v === "number" && !N
 export const isObject = <T extends object>(v: unknown): v is T => typeof v === "object" && !!v;
 export const isArray = <T>(v: unknown): v is Array<T> => Array.isArray(v);
 export const isFunction = (value: unknown): value is Function => typeof value === "function";
+export const isDev = () => typeof __DEV__ !== "undefined" && !!__DEV__;
+export const isNodeContent = (v: unknown): v is Node =>
+  typeof Node !== "undefined" && v instanceof Node;
 export const isDom = (el: unknown): el is HTMLElement | HTMLCollection | NodeList => {
-  return el instanceof HTMLElement || 
-         el instanceof HTMLCollection || 
+  if (typeof window === "undefined") {
+    return false;
+  }
+  return el instanceof HTMLElement ||
+         el instanceof HTMLCollection ||
          el instanceof NodeList ||
-         (typeof el === 'object' && el !== null && 
+         (typeof el === 'object' && el !== null &&
           'nodeType' in el && (el as any).nodeType === 1);
 };
 export const toArray = <T extends unknown>(v: ArrayLike<T>): Array<T> => Array.from(v);

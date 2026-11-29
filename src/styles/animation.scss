@@ -47,35 +47,36 @@ $animation-add-value-list: (
 
 $prefixValue: v.$prefix + message-;
 
-@mixin setAnimation($list){
+@mixin setAnimation($list, $valueList) {
   @each $key, $value in $list {
     .#{$prefixValue + $key} {
-      animation: #{$key} 0.2s cubic-bezier(0.075, 0.82, 0.165, 1);
+      animation: #{$prefixValue + $key} 0.2s cubic-bezier(0.075, 0.82, 0.165, 1);
     }
-    $listValue: map.get($animation-remove-value-list, $value);
-  
-    @keyframes #{$key} {
+    $listValue: map.get($valueList, $value);
+
+    @keyframes #{$prefixValue + $key} {
       0% {
         #{$value}: map.get($listValue, #{$value + '1'});
       }
-  
+
       25% {
         #{$value}: map.get($listValue, #{$value + '2'});
       }
-  
+
       50% {
         #{$value}: map.get($listValue, #{$value + '3'});
       }
-  
+
       75% {
         #{$value}: map.get($listValue, #{$value + '4'});
       }
-  
+
       100% {
         #{$value}: map.get($listValue, #{$value + '5'});
       }
     }
   }
 }
-@include setAnimation($animation-remove-key-list);
-@include setAnimation($animation-add-key-list);
+
+@include setAnimation($animation-remove-key-list, $animation-remove-value-list);
+@include setAnimation($animation-add-key-list, $animation-add-value-list);

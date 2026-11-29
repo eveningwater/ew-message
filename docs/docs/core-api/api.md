@@ -16,68 +16,63 @@ const msg = ewMessage("这是一个默认的消息提示框");
 
 ## 配置对象
 
-配置对象主要有 6 个属性，分别如下:
+配置对象按用途分为基础配置、动画、布局与层级、交互与生命周期、主题五组。
 
-### 1. content
+### 基础配置
 
-content 是一个字符串，用作消息提示框的内容，默认为空，如果在开发环境下（即导入的是非生产模式的文件 ewMessage.js），则会在控制台给出警告，如:
+#### 1. content
+
+消息内容，支持字符串或 DOM 节点，默认是空字符串。默认按纯文本渲染，不会解析 HTML；如果需要渲染 HTML，请配合 `html: true`。开发环境下传入非法类型会在控制台给出警告。
 
 ```ts
 const msg = ewMessage({ content: "这是一个默认的消息提示框" });
+const node = document.createElement("strong");
+node.textContent = "节点内容";
+const msg2 = ewMessage({ content: node });
 ```
 
-### 2. center
+#### 2. center
 
-center 属性是一个布尔值，表示是否让消息提示框的内容剧中，默认是 false。如:
+表示是否让消息提示框的内容居中，默认是 `false`。
 
 ```ts
-// 消息提示框内容居中
 const msg = ewMessage({ content: "这是一个默认的消息提示框", center: true });
 ```
 
-### 3. type
+#### 3. type
 
-type 的值虽然是一个字符串，但只支持"info" | "success" | "warning" | "error" | "loading"，表示消息提示框的类型，默认是值是"info"。如:
+消息类型，支持 `"info"`、`"success"`、`"warning"`、`"error"`、`"loading"`，默认是 `"info"`。传入未知类型时会回退为 `"info"`，并在开发环境下给出警告。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个成功的消息提示框",
-  center: true,
-  type: "success", // 成功消息提示框
+  type: "success",
 });
 ```
 
-> 说明: 0.1.6新增了type为loading的加载消息提示框。调用方式如下:
+也可以使用快捷方法：
 
 ```ts
-const msg = ewMessage({
-  content: "这是一个加载中的消息提示框",
-  center: true,
-  type: "loading",
-});
-// 或者
-const msg = ewMessage.loading({
-  content: "这是一个加载中的消息提示框",
-  center: true
-})
+ewMessage.success("操作成功");
+ewMessage.loading({ content: "加载中", duration: 0 });
 ```
 
-### 4. duration
+#### 4. duration
 
-该字段的值是一个数值，表示消息提示框关闭的时间，默认值是 2s，可以自定义修改,最大值是10s。如:
+自动关闭时间，单位毫秒，默认是 `2000`。`duration: 0` 表示消息常驻，不会自动关闭，也不会再强制显示关闭按钮。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
-  center: true,
-  type: "success",
-  duration: 3000, // 消息提示框将在2s后关闭
+  duration: 3000,
 });
 ```
 
-### 5. showClose
+> 0.1.9 起移除了 10 秒的硬性上限，改为可选 `maxDuration` 控制。
 
-该字段的值是一个布尔值，表示是否显示消息提示框的关闭按钮，默认值是 true，可以将值设置为 false。如:
+#### 5. showClose
+
+是否显示关闭按钮，默认是 `true`。
 
 ```ts
 const msg = ewMessage({
@@ -86,11 +81,9 @@ const msg = ewMessage({
 });
 ```
 
-> ps: 需要注意的是如果将 duration 的值设置为 0,showClose 设置为 false,则在开发环境下会提供警告，然后自动开启消息提示框的关闭按钮,即showClose设置为true。
+#### 6. showTypeIcon
 
-### 6. showTypeIcon (0.0.8)新增
-
-该属性是一个布尔值，表示是否显示图标，会根据相关的类型来匹配相应的图标，比如 info 类型就是 info 类型的图标,默认值是 true。如下所示:
+是否显示类型图标，会根据 `type` 匹配对应图标，默认是 `true`。
 
 ```ts
 const msg = ewMessage({
@@ -99,100 +92,274 @@ const msg = ewMessage({
 });
 ```
 
-### 7. typeIcon(0.0.8 新增)
+#### 7. typeIcon
 
-该属性用于自定义图标，需要将 showTypeIcon 设置为 true 才行，如果默认的图标不符合需求，可以自己传入一个 img 标签或者 svg 标签自定义一个图标，或者是任意元素，不过需要自己调整图标样式，可以定义`${prefix}-message-${type}-icon`相关的类名来使用默认的样式,其中 prefix 的值为前缀名默认是 ew,type 为消息提示框类型，如 info。如下所示:
+自定义类型图标，需要 `showTypeIcon` 为 `true`。传入的是 HTML 字符串，可以是一个 `img`、`svg` 或任意元素。建议复用默认类名 `${prefix}message-icon` 与 `${prefix}message-${type}-icon` 以获得默认尺寸与颜色。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
   showTypeIcon: true,
   typeIcon:
-    '<svg t="1695191942528" class="ew-message-icon ew-message-info-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7731" id="mx_n_1695191942529"><path d="M512 1024A512 512 0 1 1 512 0a512 512 0 0 1 0 1024zM448 448v384h128V448H448z m0-256v128h128V192H448z" fill="#1677ff" p-id="7732"></path></svg>',
+    '<svg class="ew-message-icon ew-message-info-icon" viewBox="0 0 1024 1024" aria-hidden="true"><path d="..." fill="currentColor"></path></svg>',
 });
 ```
 
-### 8. closeIcon(0.0.8 新增)
+#### 8. closeIcon
 
-该属性用于自定义关闭按钮的图标，需要将 showClose 设置为 true 才行，如果默认的关闭按钮图标不符合需求，可以自己传入一个 img 标签或者 svg 标签自定义一个图标，或者是任意元素，不过需要自己调整图标样式，可以定义`${prefix}-message-close-icon`相关的类名来使用默认的样式,其中 prefix 的值为前缀名，默认是 ew。如:
+自定义关闭按钮图标，需要 `showClose` 为 `true`。传入的是 HTML 字符串，建议复用 `${prefix}message-close-icon` 类名。
 
 ```ts
-// 不推荐替换默认的图标
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
-  showTypeIcon: true,
   closeIcon:
-    '<svg t="1695191942528" class="ew-message-close-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7731" id="mx_n_1695191942529"><path d="M512 1024A512 512 0 1 1 512 0a512 512 0 0 1 0 1024zM448 448v384h128V448H448z m0-256v128h128V192H448z" fill="#1677ff" p-id="7732"></path></svg>',
+    '<svg class="ew-message-close-icon" viewBox="0 0 1024 1024" aria-hidden="true"><path d="..." fill="currentColor"></path></svg>',
 });
 ```
 
-### 9. container(0.0.9 新增)
+#### 9. container
 
-该属性用于设置消息提示框挂载的元素，可以传入一个 dom 元素字符串或者是 dom 元素，不满足则会在开发环境下给出警告提示，默认值是 body 元素。如:
+消息挂载容器，可以是选择器字符串或 DOM 元素，默认是 `document.body`。容器在构造消息时才会解析，因此 SSR 环境可以安全导入模块；找不到选择器对应的元素时会在开发环境下告警并回退到 `document.body`。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
   container: "#test",
 });
-// 将消息提示框挂载到页面当中id为test的元素中
 ```
 
+#### 10. html
 
-### 10. removeClassName(0.0.9 新增，0.1.5调整为字符串数组)
+是否将 `content` 作为 HTML 解析，默认是 `false`。
 
-该属性用于卸载消息提示框时添加的动画类名，目前内置有 fadeOut 和 scaleDown 动画效果，如指定了正确的动画类名值，当点击关闭或者是自动关闭消息提示框的时候，会有相应的动画效果,默认值是空数组，即没有动画效果。如:
+```ts
+const msg = ewMessage({
+  content: "<strong>加粗内容</strong>",
+  html: true,
+});
+```
+
+> 注意：只有 `content` 受该选项影响，`typeIcon` 与 `closeIcon` 始终按 HTML 字符串处理。
+
+### 动画
+
+#### 11. startClassName
+
+消息出现时的动画类名数组，默认是空数组。内置动画名为 `fadeIn` 与 `scaleDown`，传入内置名称时会自动拼接 `prefix`；也可以传入外部动画类名（如 animate.css）。动画结束后会自动移除这些类名，如果宿主样式覆盖或移除了动画，最多等待 350ms 后自动清理。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
-  removeClassName: ["fadeOut"], // 或者也可以传入ew-message-fadeOut
+  startClassName: ["fadeIn"],
 });
 ```
 
-我们可以结合[animate.css](https://animate.style/)来为移除消息提示框添加对应的动画效果，如果页面当中引入了该样式文件，则可以传入相应的类名，如:
+#### 12. removeClassName
 
-```ts
-// 假设页面引入了animate.css文件
-const msg = ewMessage({
-  content: "这是一个默认的消息提示框",
-  removeClassName: ["animate__animated","animate__bounce"],
-});
-```
-
-### 11. top(0.1.1 新增)
-
-用于自定义消息提示框的 top 偏移量，是一个 number 值或者字符串值，如示例:
+消息移除时的动画类名数组，默认是空数组。内置动画名为 `fadeOut` 与 `scaleUp`，规则同 `startClassName`。
 
 ```ts
 const msg = ewMessage({
   content: "这是一个默认的消息提示框",
-  top: 20,
-});
-const msg = ewMessage({
-  content: "这是一个默认的消息提示框",
-  top: "15px",
+  removeClassName: ["fadeOut"],
 });
 ```
 
-### 12. startClassName(0.1.1 新增,0.1.5调整为字符串数组)
+### 布局与层级
 
-该属性用于添加消息提示框时添加的动画类名，目前内置有 fadeIn 和 scaleUp 动画效果，如指定了正确的动画类名值，当消息框出现时，会有相应的动画效果,延迟 1s 之后，会移除动画效果类名。默认值是空数组，即没有动画效果。如:
+#### 13. position
+
+消息出现的位置，默认是 `"top"`，支持以下值：
+
+| 值 | 说明 |
+| --- | --- |
+| `top` | 顶部居中 |
+| `top-left` | 左上 |
+| `top-right` | 右上 |
+| `bottom` | 底部居中 |
+| `bottom-left` | 左下 |
+| `bottom-right` | 右下 |
 
 ```ts
 const msg = ewMessage({
-  content: "这是一个默认的消息提示框",
-  removeClassName: ["fadeIn"], // 或者也可以传入ew-message-fadeIn
+  content: "右上角消息",
+  position: "top-right",
 });
 ```
 
-我们可以结合[animate.css](https://animate.style/)来为移除消息提示框添加对应的动画效果，如果页面当中引入了该样式文件，则可以传入相应的类名，如:
+#### 14. offset
+
+距离视口边缘的偏移量，默认是 `25`，支持数字或 CSS 长度字符串（`px`、`%`、`rem`、`em`、`vh`、`vw` 等）。同容器内多条消息会以该值作为基准自动累加偏移，不会重叠。
 
 ```ts
-// 假设页面引入了animate.css文件
 const msg = ewMessage({
-  content: "这是一个默认的消息提示框",
-  startClassName: ["animate__animated","animate__bounceIn"],
+  content: "距离顶部 40px",
+  offset: 40,
+});
+const msg2 = ewMessage({
+  content: "距离顶部 10%",
+  offset: "10%",
 });
 ```
 
+`top` 是 0.1.1 引入的兼容字段，等价于 `offset`，同时传入时以 `offset` 为准。
+
+#### 15. gap
+
+相邻消息之间的间距，单位 px，默认是 `10`。
+
+```ts
+ewMessage({ content: "消息一", gap: 16 });
+```
+
+#### 16. maxCount
+
+同一容器内最多保留的消息数量，默认是 `0`，表示不限制。超出时会自动销毁最早的消息。
+
+```ts
+ewMessage({ content: "消息一", maxCount: 3 });
+```
+
+#### 17. zIndex
+
+消息层级，默认是 `1000`，最终写入 `--ew-message-z-index` 变量。
+
+```ts
+ewMessage({ content: "高层级消息", zIndex: 3000 });
+```
+
+### 交互与生命周期
+
+#### 18. clickToClose
+
+是否点击消息本身关闭，默认是 `false`。关闭按钮的点击不会重复触发。
+
+```ts
+ewMessage({ content: "点击关闭", clickToClose: true });
+```
+
+#### 19. pauseOnHover
+
+鼠标悬停时是否暂停自动关闭倒计时，默认是 `false`。移出后按剩余时间继续计时。
+
+```ts
+ewMessage({ content: "悬停暂停", duration: 3000, pauseOnHover: true });
+```
+
+#### 20. maxDuration
+
+自动关闭的最大时长，单位毫秒，默认是 `0`，表示不限制。设置后 `duration` 会被限制在该值以内。
+
+```ts
+ewMessage({ content: "最长 5 秒", duration: 10000, maxDuration: 5000 });
+```
+
+#### 21. onShow
+
+消息显示后触发，回调参数为 `{ type, content }`。
+
+```ts
+ewMessage({
+  content: "显示后回调",
+  onShow: ({ type }) => console.log(type),
+});
+```
+
+#### 22. onClose
+
+消息关闭后触发，回调参数为 `{ type, content, reason }`，`reason` 可能是：
+
+| reason | 说明 |
+| --- | --- |
+| `timeout` | 计时结束自动关闭 |
+| `manual` | 关闭按钮、键盘、点击或手动调用 `close` |
+| `destroy` | 调用 `destroy()` 销毁 |
+| `maxCount` | 因 `maxCount` 被淘汰 |
+
+```ts
+ewMessage({
+  content: "关闭后回调",
+  onClose: ({ reason }) => console.log(reason),
+});
+```
+
+> 同一条消息的 `onClose` 只会触发一次。
+
+### 主题
+
+#### 23. prefix
+
+类名、图标、动画与 CSS 变量前缀，默认是 `"ew-"`。传入不以 `-` 结尾的值时会自动补全。
+
+```ts
+ewMessage({ content: "自定义前缀", prefix: "abc-" });
+```
+
+> 运行时只切换类名；如需完整样式，请同步用 `$prefix` 重新编译 SCSS。
+
+## 样式变量
+
+样式通过 CSS 变量驱动，覆盖变量即可换肤：
+
+```css
+:root {
+  --ew-message-min-width: 320px;
+  --ew-message-radius: 8px;
+  --ew-message-z-index: 2000;
+  --ew-message-bg: #fff;
+  --ew-message-border-color: #e5e6eb;
+  --ew-message-color: #1d2129;
+}
+```
+
+| 变量 | 默认值 |
+| --- | --- |
+| `--ew-message-min-width` | `300px` |
+| `--ew-message-padding` | `10px 15px` |
+| `--ew-message-radius` | `4px` |
+| `--ew-message-font-size` | `14px` |
+| `--ew-message-z-index` | `1000` |
+| `--ew-message-offset` | `25px` |
+| `--ew-message-horizontal-offset` | `25px` |
+| `--ew-message-icon-size` | `1em` |
+| `--ew-message-bg` | `#B3E5FC` |
+| `--ew-message-border-color` | `#81D4FA` |
+| `--ew-message-color` | `#039BE5` |
+
+`success`、`warning`、`error`、`loading` 会覆盖背景、边框和文字颜色变量。
+
+## 无障碍
+
+- 普通消息使用 `role="status"` 与 `aria-live="polite"`，`error` 使用 `role="alert"` 与 `aria-live="assertive"`
+- 关闭按钮带 `role="button"`、`tabindex="0"` 与 `aria-label`
+- 支持 Enter / Space 键关闭
+- 图标带 `aria-hidden="true"`
+
+## SSR
+
+模块本身不访问 `document`，可以在 Node / SSR 环境安全导入。只有在真正创建消息时才会解析容器；如果当前环境没有 `document`，会抛出明确错误：
+
+```ts
+import ewMessage from "ew-message";
+// 以下调用在 Node 环境中会抛出 "document is not available" 错误
+ewMessage("hello");
+```
+
+## 根导出
+
+```ts
+import ewMessage, {
+  Message,
+  ewMessageEnumType,
+  type ewMessageOption,
+  type ewMessageResolvedOption,
+  type ewMessageInfo,
+  type ewMessageCloseInfo,
+  type ewMessageCloseReason,
+  type ewMessageContent,
+  type ewMessagePosition,
+  type ewMessageType
+} from "ew-message";
+```
+
+同时提供 `ewMessage.clearAll(container?)` 与 `Message.clearAll(container?)`。

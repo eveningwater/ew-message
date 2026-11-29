@@ -1,222 +1,524 @@
 import {
-  baseTopUnit,
   utilAnimationAddClassNames,
   utilAnimationRemoveClassNames,
 } from "../const/config";
 import { closeIcon, typeIconMap } from "../const/icon";
 import {
   checkContainer,
-  getOffsetTop,
   handleAnimationNode,
   normalizeOptions,
 } from "./method";
-import { $$, on, off, addClass, createElement, isRemoveNode, create, removeClass, removeNode, toArray } from "../utils/util";
-import { ewMessageOption } from "../const/options";
+import {
+  $$,
+  addClass,
+  create,
+  createElement,
+  isNodeContent,
+  off,
+  on,
+  removeClass,
+  removeNode,
+  toArray,
+} from "../utils/util";
+import {
+  ewMessageCloseInfo,
+  ewMessageCloseReason,
+  ewMessageOption,
+  ewMessageResolvedOption,
+} from "../const/options";
+
+type DestroyOptions = {
+  animate?: boolean;
+};
+
+const MESSAGE_HEIGHT_FALLBACK = 50;
 
 export class Message {
-  options: Required<ewMessageOption>;
+  options: ewMessageResolvedOption;
   el: HTMLElement | null;
   closeBtnEl: HTMLElement | null;
   container: HTMLElement;
   instances: NodeListOf<HTMLElement> | null;
-  private closeHandler: (() => void) | null = null;
+  private closeHandler: ((event?: Event) => void) | null = null;
+  private keydownHandler: ((event: KeyboardEvent) => void) | null = null;
+  private clickHandler: (() => void) | null = null;
+  private mouseEnterHandler: (() => void) | null = null;
+  private mouseLeaveHandler: (() => void) | null = null;
   private animationFrameId: number | null = null;
-  
+  private closeTimerId: ReturnType<typeof setTimeout> | null = null;
+  private remainingDuration = 0;
+  private timerStartedAt = 0;
+  private shown = false;
+  private closed = false;
+  private destroyed = false;
+
+  private static registry = new WeakMap<HTMLElement, Message[]>();
+
   constructor(options: ewMessageOption | string) {
     this.options = normalizeOptions(options);
     this.el = null;
     this.closeBtnEl = null;
     this.instances = null;
     this.container = checkContainer(this.options.container);
+    this.register();
     this.render();
+    this.enforceMaxCount();
   }
-  
-  destroy() {
-    // 清理事件监听器
-    if (this.closeBtnEl && this.closeHandler) {
-      off(this.closeBtnEl, "click", this.closeHandler);
-    }
-    
-    // 取消待执行的动画帧
-    if (this.animationFrameId) {
-      cancelAnimationFrame(this.animationFrameId);
-      this.animationFrameId = null;
-    }
-    
-    if (this.el) {
-      this.close([this.el], 0, true);
-    }
-    
-    // 清理引用
-    this.closeHandler = null;
+
+  static clearAll(container?: string | HTMLElement): Promise<void> {
+    const target = checkContainer(container);
+    const list = [...Message.getList(target)];
+    return Promise.all(list.map((message) => message.destroy())).then(
+      () => undefined
+    );
   }
-  
+
+  destroy(options: DestroyOptions = {}): Promise<void> {
+    if (this.destroyed) {
+      return Promise.resolve();
+    }
+    return this.dispose("destroy", options.animate === true);
+  }
+
   render(opt?: ewMessageOption) {
-    this.options = { ...this.options, ...opt };
-    const { duration } = this.options;
-    const { element: el, closeBtnEl } = this.createMessage();
-    this.animationAddNode(el, this.container);
+    if (this.destroyed) {
+      return;
+    }
+    if (opt) {
+      this.options = normalizeOptions({ ...this.options, ...opt });
+    }
+    const { element } = this.createMessage();
+    this.animationAddNode(element, this.container);
     this.updateInstances();
-    
-    if (duration > 0) {
-      this.close([el], duration);
-    }
-    
-    if (closeBtnEl) {
-      this.closeHandler = () => this.close([el], 0);
-      on(closeBtnEl, "click", this.closeHandler);
-    }
+    this.startTimer();
+    this.emitShow();
   }
-  
-  private updateInstances() {
-    this.instances = $$(".ew-message", this.container);
-    if (this.instances && this.instances.length > 0) {
-      this.setTop(this.instances);
+
+  update(opt: ewMessageOption): this {
+    if (this.destroyed || !this.el) {
+      return this;
     }
+    const merged: ewMessageOption = { ...this.options, ...opt };
+    if (opt.top !== undefined && opt.offset === undefined) {
+      delete merged.offset;
+    }
+    const previousContainer = this.container;
+    this.options = normalizeOptions(merged);
+    const nextContainer =
+      opt.container !== undefined
+        ? checkContainer(opt.container)
+        : previousContainer;
+    if (nextContainer !== previousContainer) {
+      this.unregister();
+      this.container = nextContainer;
+      this.register();
+    }
+    this.unbindInteractions();
+    this.paint(this.el);
+    this.updateInstances();
+    this.startTimer();
+    return this;
   }
-  
+
   createMessage() {
-    const {
-      type,
-      center,
-      content,
-      showTypeIcon,
-      typeIcon,
-      showClose,
-      closeIcon: optionCloseIcon,
-    } = this.options;
     const element = create("div");
-    const baseClassnames = ["ew-message", `ew-message-${type}`];
-    if(center){
-      baseClassnames.push("ew-message-center");
-    }
-    addClass(baseClassnames, element);
-    const p = create("p");
-    p.appendChild(createElement(content));
-    if (showTypeIcon) {
-      const icon = typeIcon ? typeIcon : typeIconMap[type || "info"]('ew-');
-      element.appendChild(createElement(icon));
-    }
-    element.appendChild(p);
-    if (showClose) {
-      this.closeBtnEl = create("i");
-      addClass(`ew-message-close`, this.closeBtnEl);
-      this.closeBtnEl.appendChild(
-        createElement(
-          optionCloseIcon ? optionCloseIcon : closeIcon("ew-")
-        )
-      );
-      element.appendChild(this.closeBtnEl);
-    }
     this.el = element;
+    this.paint(element);
     return {
       element,
       closeBtnEl: this.closeBtnEl,
     };
   }
-  
-  setTop(nodeList: NodeListOf<HTMLElement>) {
-    const nodes = toArray(nodeList);
-    if (nodes.length === 0) return;
-    
-    const { top } = this.options;
-    const height = nodes[0].offsetHeight || 50; // 默认高度用于测试
-    
+
+  setTop(nodeList: NodeListOf<HTMLElement> | HTMLElement[]) {
+    const nodes = toArray(nodeList as ArrayLike<HTMLElement>);
+    if (nodes.length === 0) {
+      return;
+    }
+
+    const { gap } = this.options;
+    const base = this.options.offset;
+    const offsetVarName = this.cssVarName("offset");
     const updateStyles = () => {
-      // 批量更新样式
-      nodes.forEach((node, i) => {
-        const offsetTop = getOffsetTop(top);
-        const finalTop = typeof offsetTop === 'string' && offsetTop !== `${baseTopUnit}px`
-          ? offsetTop
-          : `${baseTopUnit * (i + 1) + height * i}px`;
-        node.style.top = finalTop;
+      nodes.forEach((node, index) => {
+        const height = node.offsetHeight || MESSAGE_HEIGHT_FALLBACK;
+        const finalOffset =
+          index === 0
+            ? base
+            : `calc(${base} + ${index * (height + gap)}px)`;
+        node.style.setProperty(offsetVarName, finalOffset);
       });
     };
-    
-    // 在测试环境中同步执行，生产环境使用 requestAnimationFrame
-    if (typeof jest !== 'undefined') {
-      updateStyles();
-    } else {
+
+    if (typeof requestAnimationFrame === "function" && typeof jest === "undefined") {
       this.animationFrameId = requestAnimationFrame(() => {
         updateStyles();
         this.animationFrameId = null;
       });
+    } else {
+      updateStyles();
     }
   }
-  
+
   animationAddNode(el: HTMLElement, container: HTMLElement) {
-    const { startClassName } = this.options;
-    if (startClassName && startClassName.length > 0) {
+    const { startClassName, prefix } = this.options;
+    if (startClassName.length > 0) {
       handleAnimationNode(
         el,
         startClassName,
-        "ew-",
+        prefix,
         [...utilAnimationAddClassNames],
         (res) => {
-          res.forEach((className) =>
-            removeClass(className, el)
-          );
+          res.forEach((className) => removeClass(className, el));
         }
       );
     }
     container.appendChild(el);
   }
-  
-  animationRemoveNode(el: HTMLElement, isDestroy = false) {
-    const removeHandler = () => new Promise<void>((resolve, reject) => {
-      try {
-        const { removeClassName } = this.options;
-        if (!isDestroy && removeClassName.length > 0) {
-          handleAnimationNode(
-            el,
-            removeClassName,
-            "ew-",
-            [...utilAnimationRemoveClassNames],
-            () => {
-              removeNode(el);
-              resolve();
-            }
-          );
-        } else {
-          removeNode(el);
-          resolve();
-        }
-      } catch (error) {
-        reject(error);
-      }
-    });
-    
-    removeHandler()
-      .then(() => {
-        this.el = null;
-        this.closeBtnEl = null;
-        this.updateInstances();
-      })
-      .catch((error) => {
-        console.error('Error during animation removal:', error);
-        // 即使出错也要清理引用
-        this.el = null;
-        this.closeBtnEl = null;
-      });
+
+  animationRemoveNode(el: HTMLElement, isDestroy = false): Promise<void> {
+    return this.removeMessage(
+      el,
+      !isDestroy,
+      isDestroy ? "destroy" : "manual"
+    );
   }
-  
+
   close(
     nodes: HTMLElement[] = [],
-    time: number,
-    isDestroy = false
+    time = 0,
+    isDestroy = false,
+    reason?: ewMessageCloseReason
   ) {
-    const delay = Math.min(10000, time);
+    const closeReason =
+      reason ?? (isDestroy ? "destroy" : "manual");
+    const targets = nodes.length > 0 ? nodes : this.el ? [this.el] : [];
+    if (targets.length === 0) {
+      this.emitClose(closeReason);
+      return;
+    }
+
+    if (!isDestroy) {
+      this.clearTimer();
+    }
+
+    const delay = this.effectiveDuration(Math.max(0, time));
     const closeHandler = () => {
-      nodes.forEach((item) => {
-        if (isRemoveNode(item)) {
-          this.animationRemoveNode(item, isDestroy);
-        }
+      targets.forEach((item) => {
+        void this.removeMessage(item, !isDestroy, closeReason);
       });
     };
+
     if (isDestroy) {
       closeHandler();
+    } else if (delay <= 0) {
+      this.closeTimerId = setTimeout(closeHandler, 0);
     } else {
-      setTimeout(closeHandler, delay);
+      this.closeTimerId = setTimeout(closeHandler, delay);
     }
+  }
+
+  private paint(el: HTMLElement) {
+    el.className = "";
+    el.innerHTML = "";
+    this.closeBtnEl = null;
+    this.applyBaseAttributes(el);
+
+    const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
+    if (showTypeIcon) {
+      el.appendChild(
+        createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix))
+      );
+    }
+
+    el.appendChild(this.createContent());
+    if (showClose) {
+      this.createCloseButton(el);
+    }
+    this.bindInteractions(el);
+  }
+
+  private applyBaseAttributes(el: HTMLElement) {
+    const { prefix, type, center, position, zIndex } = this.options;
+    addClass(
+      [`${prefix}message`, `${prefix}message-${type}`],
+      el
+    );
+    if (center) {
+      addClass(`${prefix}message-center`, el);
+    }
+    addClass(`${prefix}message-${position}`, el);
+    el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
+    el.setAttribute("role", type === "error" ? "alert" : "status");
+    el.setAttribute(
+      "aria-live",
+      type === "error" ? "assertive" : "polite"
+    );
+    el.setAttribute("aria-atomic", "true");
+  }
+
+  private createContent(): HTMLElement {
+    const p = create("p");
+    const { content, html } = this.options;
+    if (isNodeContent(content)) {
+      p.appendChild(content);
+    } else if (html) {
+      p.appendChild(createElement(content));
+    } else {
+      p.textContent = content;
+    }
+    return p;
+  }
+
+  private createCloseButton(el: HTMLElement) {
+    const { prefix, closeIcon: customCloseIcon } = this.options;
+    const closeBtn = create("i");
+    this.closeBtnEl = closeBtn;
+    addClass(`${prefix}message-close`, closeBtn);
+    closeBtn.setAttribute("role", "button");
+    closeBtn.setAttribute("tabindex", "0");
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.appendChild(
+      createElement(
+        customCloseIcon ? customCloseIcon : closeIcon(prefix)
+      )
+    );
+
+    this.closeHandler = (event?: Event) => {
+      event?.stopPropagation();
+      this.close([el], 0, false, "manual");
+    };
+    this.keydownHandler = (event: KeyboardEvent) => {
+      if (
+        event.key === "Enter" ||
+        event.key === " " ||
+        event.key === "Spacebar"
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.close([el], 0, false, "manual");
+      }
+    };
+    on(closeBtn, "click", this.closeHandler as EventListener);
+    on(closeBtn, "keydown", this.keydownHandler as EventListener);
+    el.appendChild(closeBtn);
+  }
+
+  private bindInteractions(el: HTMLElement) {
+    const { clickToClose, pauseOnHover } = this.options;
+    if (clickToClose) {
+      this.clickHandler = () => this.close([el], 0, false, "manual");
+      on(el, "click", this.clickHandler);
+    }
+    if (pauseOnHover) {
+      this.mouseEnterHandler = () => this.pauseTimer();
+      this.mouseLeaveHandler = () => this.resumeTimer();
+      on(el, "mouseenter", this.mouseEnterHandler);
+      on(el, "mouseleave", this.mouseLeaveHandler);
+    }
+  }
+
+  private unbindInteractions() {
+    if (this.closeBtnEl && this.closeHandler) {
+      off(this.closeBtnEl, "click", this.closeHandler as EventListener);
+    }
+    if (this.closeBtnEl && this.keydownHandler) {
+      off(this.closeBtnEl, "keydown", this.keydownHandler as EventListener);
+    }
+    if (this.el && this.clickHandler) {
+      off(this.el, "click", this.clickHandler);
+    }
+    if (this.el && this.mouseEnterHandler) {
+      off(this.el, "mouseenter", this.mouseEnterHandler);
+    }
+    if (this.el && this.mouseLeaveHandler) {
+      off(this.el, "mouseleave", this.mouseLeaveHandler);
+    }
+    this.closeHandler = null;
+    this.keydownHandler = null;
+    this.clickHandler = null;
+    this.mouseEnterHandler = null;
+    this.mouseLeaveHandler = null;
+  }
+
+  private startTimer() {
+    this.clearTimer();
+    const duration = this.effectiveDuration(this.options.duration);
+    if (duration <= 0 || this.closed) {
+      return;
+    }
+    this.remainingDuration = duration;
+    this.timerStartedAt = Date.now();
+    this.closeTimerId = setTimeout(() => {
+      this.closeTimerId = null;
+      this.close(this.el ? [this.el] : [], 0, false, "timeout");
+    }, duration);
+  }
+
+  private pauseTimer() {
+    if (!this.closeTimerId) {
+      return;
+    }
+    this.clearTimer();
+    const elapsed = Date.now() - this.timerStartedAt;
+    this.remainingDuration = Math.max(0, this.remainingDuration - elapsed);
+  }
+
+  private resumeTimer() {
+    if (this.remainingDuration <= 0 || this.closed) {
+      return;
+    }
+    this.clearTimer();
+    this.timerStartedAt = Date.now();
+    this.closeTimerId = setTimeout(() => {
+      this.closeTimerId = null;
+      this.close(this.el ? [this.el] : [], 0, false, "timeout");
+    }, this.remainingDuration);
+  }
+
+  private clearTimer() {
+    if (this.closeTimerId) {
+      clearTimeout(this.closeTimerId);
+      this.closeTimerId = null;
+    }
+  }
+
+  private effectiveDuration(duration: number) {
+    const { maxDuration } = this.options;
+    return maxDuration > 0 ? Math.min(duration, maxDuration) : duration;
+  }
+
+  private removeMessage(
+    el: HTMLElement,
+    animate: boolean,
+    reason: ewMessageCloseReason
+  ): Promise<void> {
+    const finish = () => {
+      this.unbindInteractions();
+      removeNode(el);
+      if (this.el === el) {
+        this.el = null;
+        this.closeBtnEl = null;
+      }
+      this.emitClose(reason);
+      this.unregister();
+      this.updateInstances();
+    };
+
+    if (!animate || this.options.removeClassName.length === 0) {
+      finish();
+      return Promise.resolve();
+    }
+    return this.animateRemoval(el).then(finish);
+  }
+
+  private animateRemoval(el: HTMLElement): Promise<void> {
+    const { removeClassName, prefix } = this.options;
+    if (removeClassName.length === 0) {
+      return Promise.resolve();
+    }
+    return new Promise<void>((resolve) => {
+      handleAnimationNode(
+        el,
+        removeClassName,
+        prefix,
+        [...utilAnimationRemoveClassNames],
+        () => resolve()
+      );
+    });
+  }
+
+  private emitShow() {
+    if (this.shown) {
+      return;
+    }
+    this.shown = true;
+    this.options.onShow?.({
+      type: this.options.type,
+      content: this.options.content,
+    });
+  }
+
+  private emitClose(reason: ewMessageCloseReason) {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
+    const info: ewMessageCloseInfo = {
+      type: this.options.type,
+      content: this.options.content,
+      reason,
+    };
+    this.options.onClose?.(info);
+  }
+
+  private updateInstances() {
+    this.instances = $$(`.${this.options.prefix}message`, this.container);
+    if (this.instances.length > 0) {
+      this.setTop(this.instances);
+    }
+  }
+
+  private enforceMaxCount() {
+    const { maxCount } = this.options;
+    if (maxCount <= 0) {
+      return;
+    }
+    const list = Message.getList(this.container);
+    if (list.length <= maxCount) {
+      return;
+    }
+    const removable = list.filter((item) => item !== this && item.el);
+    while (list.length > maxCount && removable.length > 0) {
+      const oldest = removable.shift()!;
+      void oldest.dispose("maxCount", false);
+    }
+  }
+
+  private dispose(
+    reason: ewMessageCloseReason,
+    animate: boolean
+  ): Promise<void> {
+    this.destroyed = true;
+    this.clearTimer();
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    const el = this.el;
+    if (el) {
+      return this.removeMessage(el, animate, reason);
+    }
+    this.unregister();
+    this.emitClose(reason);
+    return Promise.resolve();
+  }
+
+  private cssVarName(name: string) {
+    return `--${this.options.prefix}message-${name}`;
+  }
+
+  private register() {
+    const list = Message.getList(this.container);
+    if (!list.includes(this)) {
+      list.push(this);
+    }
+  }
+
+  private unregister() {
+    const list = Message.getList(this.container);
+    const index = list.indexOf(this);
+    if (index >= 0) {
+      list.splice(index, 1);
+    }
+  }
+
+  private static getList(container: HTMLElement): Message[] {
+    let list = Message.registry.get(container);
+    if (!list) {
+      list = [];
+      Message.registry.set(container, list);
+    }
+    return list;
   }
 }

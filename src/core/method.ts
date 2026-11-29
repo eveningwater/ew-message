@@ -1,78 +1,163 @@
-import { baseTopUnit, defaultMessageOption } from "../const/config";
-import { ewMessageOption } from "../const/options";
-import { MESSAGE_CLOSE_PARAM_WARNING, MESSAGE_CONTAINER_WARNING, MESSAGE_CONTENT_PARAM_WARNING, MESSAGE_REMOVE_CLASSNAME_WARNING, MESSAGE_STAERT_CLASSNAME_WARNING } from "../const/warn";
-import { $, addClass, isNumber, isString, on, isArray, isDom, warn, isObject } from '../utils/util';
+import { baseTopUnit, defaultMessageOption, messagePositionList, messageTypeList } from "../const/config";
+import { ewMessageEnumType } from "../const/enum";
+import {
+  ewMessageOption,
+  ewMessagePosition,
+  ewMessageResolvedOption
+} from "../const/options";
+import {
+  MESSAGE_CONTAINER_WARNING,
+  MESSAGE_CONTENT_PARAM_WARNING,
+  MESSAGE_DOCUMENT_WARNING,
+  MESSAGE_DURATION_INVALID_WARNING,
+  MESSAGE_POSITION_INVALID_WARNING,
+  MESSAGE_REMOVE_CLASSNAME_WARNING,
+  MESSAGE_STAERT_CLASSNAME_WARNING,
+  MESSAGE_TYPE_INVALID_WARNING
+} from "../const/warn";
+import {
+  $,
+  addClass,
+  hasOwn,
+  isArray,
+  isDev,
+  isDom,
+  isFunction,
+  isNodeContent,
+  isNumber,
+  isObject,
+  isString,
+  on,
+  warn
+} from "../utils/util";
+
+const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
+const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
+const ANIMATION_FALLBACK_DURATION = 350;
+
+export const isMessageType = (type: unknown): type is ewMessageEnumType =>
+  isString(type) && messageTypeList.includes(type as ewMessageEnumType);
+
+export const isMessagePosition = (position: unknown): position is ewMessagePosition =>
+  isString(position) && (messagePositionList as readonly string[]).includes(position);
 
 export const normalizeOptions = (
-  option: string | ewMessageOption
-): Required<ewMessageOption> => {
-  // 创建默认配置的深拷贝，但保持 container 的原始引用
-  let messageOption: ewMessageOption = {
-    content: defaultMessageOption.content,
-    center: defaultMessageOption.center,
-    type: defaultMessageOption.type,
-    duration: defaultMessageOption.duration,
-    showClose: defaultMessageOption.showClose,
-    showTypeIcon: defaultMessageOption.showTypeIcon,
-    container: defaultMessageOption.container,
-    removeClassName: [...(defaultMessageOption.removeClassName || [])],
-    startClassName: [...(defaultMessageOption.startClassName || [])]
+  option: string | ewMessageOption | unknown
+): ewMessageResolvedOption => {
+  const optionObject = isObject(option) ? (option as ewMessageOption) : {};
+  const explicitDuration = hasOwn(optionObject, "duration");
+
+  const result: ewMessageResolvedOption = {
+    ...defaultMessageOption,
+    removeClassName: [...defaultMessageOption.removeClassName],
+    startClassName: [...defaultMessageOption.startClassName]
   };
-  
+
   if (isString(option)) {
-    messageOption.content = option;
+    result.content = option;
   } else if (isObject(option)) {
-    messageOption = { ...messageOption, ...option };
+    Object.assign(result, option);
   }
-  
-  const { duration, showClose, content, removeClassName, startClassName } = messageOption;
-  
-  if ((!isNumber(duration) || duration <= 0) && !showClose) {
-    if (__DEV__) {
-      warn(MESSAGE_CLOSE_PARAM_WARNING);
+
+  if (!isMessageType(result.type)) {
+    if (isDev()) {
+      warn(MESSAGE_TYPE_INVALID_WARNING);
     }
-    messageOption.showClose = true;
+    result.type = ewMessageEnumType.info;
   }
-  
-  if (!isString(content) && __DEV__) {
-    warn(MESSAGE_CONTENT_PARAM_WARNING);
+
+  if (!isString(result.content) && !isNodeContent(result.content)) {
+    if (isDev()) {
+      warn(MESSAGE_CONTENT_PARAM_WARNING);
+    }
+    result.content = "";
   }
-  
-  if(!isArray(removeClassName)){
-     if(__DEV__){
-        warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
-     }
-     messageOption.removeClassName = [];
+
+  if (!isNumber(result.duration) || result.duration < 0) {
+    if (isDev() && explicitDuration) {
+      warn(MESSAGE_DURATION_INVALID_WARNING);
+    }
+    result.duration = defaultMessageOption.duration;
   }
-  
-  if(!isArray(startClassName)){
-    if(__DEV__){
+
+  if (!isArray(result.removeClassName)) {
+    if (isDev()) {
+      warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
+    }
+    result.removeClassName = [];
+  } else {
+    result.removeClassName = result.removeClassName.filter(isString);
+  }
+
+  if (!isArray(result.startClassName)) {
+    if (isDev()) {
       warn(MESSAGE_STAERT_CLASSNAME_WARNING);
     }
-    messageOption.startClassName = [];
+    result.startClassName = [];
+  } else {
+    result.startClassName = result.startClassName.filter(isString);
   }
-  
-  // 过滤无效的类名
-  messageOption.removeClassName = messageOption.removeClassName!.filter((className) => isString(className));
-  messageOption.startClassName = messageOption.startClassName!.filter((className) => isString(className));
-  
-  return messageOption as Required<ewMessageOption>;
+
+  if (!isMessagePosition(result.position)) {
+    if (isDev() && result.position !== undefined) {
+      warn(MESSAGE_POSITION_INVALID_WARNING);
+    }
+    result.position = defaultMessageOption.position;
+  }
+
+  result.offset = getOffsetTop(
+    hasOwn(optionObject, "offset")
+      ? optionObject.offset
+      : hasOwn(optionObject, "top")
+        ? optionObject.top
+        : result.offset
+  );
+  result.center = !!result.center;
+  result.html = !!result.html;
+  result.showClose = !!result.showClose;
+  result.showTypeIcon = !!result.showTypeIcon;
+  result.clickToClose = !!result.clickToClose;
+  result.pauseOnHover = !!result.pauseOnHover;
+  result.gap = isNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
+  result.maxCount =
+    isNumber(result.maxCount) && result.maxCount >= 0
+      ? Math.floor(result.maxCount)
+      : defaultMessageOption.maxCount;
+  result.zIndex = isNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
+  result.maxDuration =
+    isNumber(result.maxDuration) && result.maxDuration > 0
+      ? result.maxDuration
+      : defaultMessageOption.maxDuration;
+  result.prefix =
+    isString(result.prefix) && result.prefix.trim()
+      ? result.prefix.trim()
+      : defaultMessageOption.prefix;
+  if (!result.prefix.endsWith("-")) {
+    result.prefix += "-";
+  }
+  result.onShow = isFunction(result.onShow) ? result.onShow : undefined;
+  result.onClose = isFunction(result.onClose) ? result.onClose : undefined;
+
+  return result;
 };
 
-export const getOffsetTop = (top?: string | number): string | number => {
-  if (isNumber(Number(top))) {
+export const getOffsetTop = (top?: string | number): string => {
+  if (isNumber(top)) {
     return `${top}px`;
   }
   if (isString(top)) {
-    const regExp = /[px|%|rem|em|vh|vw|ex|rem|ch|vmin|vmax]/g;
-    if (
-      isNumber(Number(top.replace(regExp, ""))) &&
-      top
-    ) {
-      return top;
+    const value = top.trim();
+    if (!value) {
+      return `${baseTopUnit}px`;
+    }
+    if (NUMBER_REGEXP.test(value)) {
+      return `${value}px`;
+    }
+    if (CSS_LENGTH_REGEXP.test(value)) {
+      return value;
     }
   }
-  return baseTopUnit;
+  return `${baseTopUnit}px`;
 };
 
 export const handleAnimationNode = (
@@ -82,41 +167,69 @@ export const handleAnimationNode = (
   existClassNames: readonly string[],
   callback: (v: string[]) => void
 ) => {
-  let res = classNameList;
-  if (classNameList.length > 0) {
-    const filterClassNameList: string[] = [];
-    existClassNames.forEach((item) => {
-      classNameList.forEach((className) => {
-        const pushClassName = item.includes(className)
-          ? `${stylePrefix}message-${className}`
-          : className;
-        filterClassNameList.push(pushClassName);
-      });
-    });
-    filterClassNameList.forEach((className) => addClass(className, el));
-    res = filterClassNameList;
+  const finalClassNames: string[] = [];
+  classNameList.forEach((className) => {
+    const value = className.trim();
+    if (!value) {
+      return;
+    }
+    const finalName = existClassNames.includes(value)
+      ? `${stylePrefix}message-${value}`
+      : value;
+    if (!finalClassNames.includes(finalName)) {
+      finalClassNames.push(finalName);
+    }
+  });
+
+  if (finalClassNames.length === 0) {
+    callback?.(finalClassNames);
+    return;
   }
 
-  const animationEndHandler = () => {
-    el.removeEventListener('animationend', animationEndHandler);
-    callback?.(res);
+  finalClassNames.forEach((className) => addClass(className, el));
+
+  let finished = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const finish = () => {
+    if (finished) {
+      return;
+    }
+    finished = true;
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    el.removeEventListener("animationend", animationEndHandler);
+    callback?.(finalClassNames);
   };
-  
+  const animationEndHandler = () => finish();
+
   on(el, "animationend", animationEndHandler);
+  // 兜底：宿主主题覆盖或移除动画时，避免节点永远无法移除
+  timer = setTimeout(finish, ANIMATION_FALLBACK_DURATION);
+};
+
+const getDocumentBody = (): HTMLElement => {
+  if (typeof document === "undefined" || !document.body) {
+    throw new Error(MESSAGE_DOCUMENT_WARNING);
+  }
+  return document.body;
 };
 
 export const checkContainer = (el?: string | HTMLElement): HTMLElement => {
   if (isDom(el)) {
     return el as HTMLElement;
-  } else if (isString(el)) {
+  }
+  const body = getDocumentBody();
+  if (isString(el)) {
     const container = $(el);
     if (!container) {
-      if (__DEV__) {
+      if (isDev()) {
         warn(MESSAGE_CONTAINER_WARNING);
       }
-      return document.body;
+      return body;
     }
     return container;
   }
-  return document.body;
-}
+  return body;
+};

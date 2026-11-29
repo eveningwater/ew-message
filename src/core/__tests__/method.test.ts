@@ -21,68 +21,91 @@ describe('normalizeOptions', () => {
         const result = normalizeOptions(option);
         expect(result).toEqual(defaultMessageOption);
     });
+
+    it('should fallback to info for unknown type', () => {
+        // @ts-ignore 验证未知类型
+        const result = normalizeOptions({ content: 'x', type: 'unknown' });
+        expect(result.type).toBe('info');
+    });
+
+    it('should allow duration 0 without forcing close button', () => {
+        const result = normalizeOptions({
+            content: 'loading',
+            type: 'loading',
+            duration: 0,
+            showClose: false,
+        });
+        expect(result.duration).toBe(0);
+        expect(result.showClose).toBe(false);
+    });
+
+    it('should keep showClose false when duration is not provided', () => {
+        const result = normalizeOptions({ content: 'x', showClose: false });
+        expect(result.duration).toBe(2000);
+        expect(result.showClose).toBe(false);
+    });
+
+    it('should fallback to top for unknown position', () => {
+        // @ts-ignore 验证未知位置
+        const result = normalizeOptions({ content: 'x', position: 'unknown' });
+        expect(result.position).toBe('top');
+    });
+
+    it('should normalize prefix with trailing dash', () => {
+        const result = normalizeOptions({ content: 'x', prefix: 'abc' });
+        expect(result.prefix).toBe('abc-');
+    });
+
+    it('should keep disabled defaults for SSR safety', () => {
+        expect(defaultMessageOption.container).toBeUndefined();
+    });
 });
 
 describe('getOffsetTop', () => {
     it('should return the correct value for a number input', () => {
-        const top = 10;
-        const result = getOffsetTop(top);
-        expect(result).toEqual('10px');
+        expect(getOffsetTop(10)).toEqual('10px');
     });
 
     it('should return the correct value for a valid string input with a unit', () => {
-        const top = '20px';
-        const result = getOffsetTop(top);
-        expect(result).toEqual('20px');
+        expect(getOffsetTop('20px')).toEqual('20px');
     });
 
     it('should return the correct value for a valid string input without a unit', () => {
-        const top = '30';
-        const result = getOffsetTop(top);
-        expect(result).toEqual('30px');
+        expect(getOffsetTop('30')).toEqual('30px');
     });
 
     it('should return the baseTopUnit for an invalid string input', () => {
-        const top = 'invalidTop';
-        const result = getOffsetTop(top);
-        expect(result).toEqual(baseTopUnit);
+        expect(getOffsetTop('invalidTop')).toEqual(`${baseTopUnit}px`);
+    });
+
+    it('should reject incomplete css units', () => {
+        expect(getOffsetTop('10e')).toEqual(`${baseTopUnit}px`);
+        expect(getOffsetTop('10pxx')).toEqual(`${baseTopUnit}px`);
     });
 });
 
 describe('checkContainer', () => {
-    let el: string | HTMLElement | undefined;
-
-    beforeEach(() => {
-        el = undefined;
-    });
-
     test('When el is undefined, should return document.body', () => {
-        const result = checkContainer(el);
-        expect(result).toEqual(document.body);
+        expect(checkContainer(undefined)).toEqual(document.body);
     });
 
     test('When el is a valid DOM element, should return the element', () => {
-        el = document.createElement('div');
-        const result = checkContainer(el);
-        expect(result).toEqual(el);
+        const el = document.createElement('div');
+        expect(checkContainer(el)).toEqual(el);
     });
 
     test('When el is a string and container is found, should return the container', () => {
-        el = '#container';
         const container = document.createElement('div');
         container.id = 'container';
         document.body.appendChild(container);
-        const result = checkContainer(el);
-        expect(result).toEqual(container);
+        expect(checkContainer('#container')).toEqual(container);
     });
 
     test('When el is a string and container is not found, should return document.body and log warning in dev mode', () => {
-        el = '#nonExistingContainer';
         // @ts-ignore
         global.__DEV__ = true;
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
-        const result = checkContainer(el);
-        expect(result).toEqual(document.body);
+        expect(checkContainer('#nonExistingContainer')).toEqual(document.body);
         expect(warnSpy).toHaveBeenCalledTimes(1);
         warnSpy.mockRestore();
         // @ts-ignore
@@ -103,30 +126,27 @@ describe('handleAnimationNode', () => {
     afterEach(() => {
         document.body.removeChild(mockElement);
         jest.clearAllMocks();
+        jest.useRealTimers();
     });
 
-    test('adds classes based on classNameList and existClassNames', () => {
-        const classNameList = ['fade', 'slide'];
-        const stylePrefix = 'custom-';
-        const existClassNames = ['fade', 'other'];
-
-        handleAnimationNode(mockElement, classNameList, stylePrefix, existClassNames, callback);
+    test('adds prefixed classes for built-in animation names', () => {
+        handleAnimationNode(mockElement, ['fade', 'slide'], 'custom-', ['fade', 'other'], callback);
 
         expect(hasClass('custom-message-fade', mockElement)).toBe(true);
         expect(hasClass('custom-message-slide', mockElement)).toBe(false);
+        expect(hasClass('slide', mockElement)).toBe(true);
     });
 
     test('calls callback on animationend', () => {
-        const classNameList = ['fade'];
-        const stylePrefix = 'custom-';
-        const existClassNames = ['fade'];
-
-        handleAnimationNode(mockElement, classNameList, stylePrefix, existClassNames, callback);
-
-        const event = new Event('animationend');
-        mockElement.dispatchEvent(event);
-
+        handleAnimationNode(mockElement, ['fade'], 'custom-', ['fade'], callback);
+        mockElement.dispatchEvent(new Event('animationend'));
         expect(callback).toHaveBeenCalledWith(['custom-message-fade']);
     });
 
+    test('calls callback when animationend never fires', () => {
+        jest.useFakeTimers();
+        handleAnimationNode(mockElement, ['fade'], 'custom-', ['fade'], callback);
+        jest.advanceTimersByTime(400);
+        expect(callback).toHaveBeenCalledWith(['custom-message-fade']);
+    });
 });

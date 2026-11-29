@@ -27,7 +27,7 @@ util.isFunction(null); // false
 
 ## isDom
 
-该工具函数表示判断是否是一个 dom 元素，传入一个需要判断参数。如:
+该工具函数表示判断是否是一个 dom 元素，传入一个需要判断参数。在无 `window` 的环境（如 SSR）中会安全返回 `false`。如:
 
 ```ts
 const div = document.querySelector('#app');
@@ -116,29 +116,58 @@ util.$$('.child');
 
 ## createElement(0.0.8 新增)
 
-该工具函数用于根据模板字符串创建一个 dom 元素，模板字符串可以带入子元素，如:
+该工具函数用于根据模板字符串创建一个 `DocumentFragment`，模板字符串可以带入子元素，如:
 
 ```ts
-const html = util.createElement(`<div><span></span></div>`);
-console.log(html); // 返回div节点
+const fragment = util.createElement(`<div><span></span></div>`);
+console.log(fragment); // DocumentFragment，可通过 appendChild 挂载
+```
+
+## create
+
+该工具函数用于根据标签名创建一个 DOM 元素，如:
+
+```ts
+const div = util.create('div');
+util.addClass('box', div);
+```
+
+## hasClass
+
+该工具函数用于判断元素是否包含某个类名，参数依次为类名、元素，如:
+
+```ts
+const app = util.$('#app');
+util.hasClass('app', app); // true 或 false
+```
+
+## removeNode
+
+该工具函数用于移除一个 DOM 节点，内部会优先使用父节点移除，必要时回退到 `remove()`，如:
+
+```ts
+const app = util.$('#app');
+util.removeNode(app);
 ```
 
 ## addClass(0.0.9 新增)
 
-该工具函数用于给 dom 元素添加类名，需要传入 2 个参数，如:
+该工具函数用于给 dom 元素添加类名，第一个参数支持字符串或字符串数组，第二个参数是元素，如:
 
 ```ts
-const html = util.addClass(`app`, util.$('#app'));
-// 给id为app的元素添加app类名
+util.addClass('app', util.$('#app'));
+util.addClass(['app', 'active'], util.$('#app'));
+// 给 id 为 app 的元素添加 app 与 active 类名
 ```
 
 ## removeClass(0.1.1 新增)
 
-该工具函数用于给 dom 元素移除类名，需要传入 2 个参数，如:
+该工具函数用于给 dom 元素移除类名，参数同 addClass，如:
 
 ```ts
-const html = util.removeClass(`app`, util.$('#app'));
-// 给id为app的元素移除app类名，如果含有app类名
+util.removeClass('app', util.$('#app'));
+util.removeClass(['app', 'active'], util.$('#app'));
+// 移除 id 为 app 元素上的 app 与 active 类名
 ```
 
 ## off(0.0.9 新增)
@@ -177,4 +206,21 @@ util.isArray(arr); // true
 ```ts
 const test = document.getElementById('test');
 util.isRemoveNode(test); // true
+```
+
+## isDev(0.1.9 新增)
+
+该工具函数用于判断当前是否处于开发环境，内部读取 `__DEV__`，在未定义时安全返回 `false`。如:
+
+```ts
+util.isDev(); // 开发环境为 true，生产环境为 false
+```
+
+## isNodeContent(0.1.9 新增)
+
+该工具函数用于判断一个值是否是 DOM 节点，常用于 `content` 是否可以直接挂载。SSR 环境下不会访问 `Node` 全局变量。如:
+
+```ts
+util.isNodeContent(document.createElement('span')); // true
+util.isNodeContent('text'); // false
 ```

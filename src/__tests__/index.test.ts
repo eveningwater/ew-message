@@ -29,7 +29,7 @@ describe('ewMessage', () => {
 
     it('should handle type methods correctly', () => {
         const type = Object.keys(typeMap)[0];
-        const options = { content: 'Test message', type };
+        const options = { content: 'Test message', type: type as ewMessageEnumType };
 
         ewMessage[type as ewMessageEnumType](options);
 
@@ -38,7 +38,7 @@ describe('ewMessage', () => {
     });
 
     it('should warn if options contain type in dev mode', () => {
-        const options = { content: 'warning!', type: 'info' };
+        const options = { content: 'warning!', type: 'info' as const };
         // @ts-ignore
         global.__DEV__ = true;
         // @ts-ignore 内部不需要调用，直接模拟返回值为true即可,下方同理

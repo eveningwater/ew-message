@@ -5,3 +5,7 @@ export const MESSAGE_CONTENT_PARAM_WARNING =`${MESSAGE_WARNING_PREFIX}Message ne
 export const MESSAGE_CONTAINER_WARNING = `${MESSAGE_WARNING_PREFIX}Can not find the dom element,make sure to pass a correct dom element`;
 export const MESSAGE_REMOVE_CLASSNAME_WARNING = `${MESSAGE_WARNING_PREFIX}RemoveClassName needs to be a string array`;
 export const MESSAGE_STAERT_CLASSNAME_WARNING = `${MESSAGE_WARNING_PREFIX}startClassName needs to be a string array`;
+export const MESSAGE_TYPE_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Unknown message type, fallback to "info".`;
+export const MESSAGE_POSITION_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Unknown position, fallback to "top".`;
+export const MESSAGE_DURATION_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Duration needs to be a positive number.`;
+export const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;

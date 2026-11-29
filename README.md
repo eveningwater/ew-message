@@ -5,78 +5,177 @@
 [![NPM version](https://img.shields.io/npm/v/ew-message.svg?color=red)](https://www.npmjs.com/package/ew-message)
 ![npm](https://img.shields.io/npm/dw/ew-message)
 ![npm](https://img.shields.io/npm/dt/ew-message)
-[![GitHub stars](https://img.shields.io/github/stars/eveningwater/ewMessage.svg?color=#42b983)](https://github.com/eveningwater/ew-message/stargazers)
-[![GitHub stars](https://img.shields.io/github/forks/eveningwater/ewMessage.svg)](https://github.com/eveningwater/ew-message/network/members)
+[![GitHub stars](https://img.shields.io/github/stars/eveningwater/ewMessage.svg?color=#42b983)](https://github.com/eveningwater/ewMessage/stargazers)
+[![GitHub stars](https://github.com/eveningwater/ewMessage/network/members)](https://github.com/eveningwater/ewMessage/network/members)
 
 A message plugin encapsulated based on typescript.
+
+## Features
+
+- Five types: `info`, `success`, `warning`, `error`, `loading`
+- Auto close, manual close, click to close, pause on hover, enter/leave animations
+- Position, offset, gap, z-index and per-container count limit
+- Plain text by default, opt into HTML with `html: true`
+- Fully themeable with CSS variables and a configurable class prefix
+- Safe to import in SSR environments
+- Built-in accessibility semantics (`role` / `aria-live` / keyboard close)
 
 ## Installation and Usage
 
 ### Installation
 
-```
-npm install ew-message --save-dev//or yarn add ew-message
+```bash
+npm install ew-message
+# or
+yarn add ew-message
 ```
 
-### import
+### Import
 
 ```js
-<script src="./dist/ew-message.min.js"></script>
+import ewMessage from 'ew-message';
+// styles are explicit
+import 'ew-message/style.css';
 ```
 
-The message plugin code is as follows:
+CDN is also supported:
+
+```html
+<link rel="stylesheet" href="https://www.unpkg.com/ew-message/dist/ew-message.min.css" />
+<script src="https://www.unpkg.com/ew-message/dist/ew-message.min.js"></script>
+```
+
+### Basic usage
 
 ```js
-const msg1 = ewMessage('the default message');
-const msg1 = ewMessage({
-  content: 'the default message'
+const msg = ewMessage('the default message');
+const msg2 = ewMessage({
+  content: 'the default message',
+  type: 'success'
 });
+// shorthand
+ewMessage.success('success');
+ewMessage.error({ content: 'failed', position: 'top-right' });
 ```
 
-The option configuration object has the following parameters:
+## Options
 
 ```ts
 interface ewMessageOption {
-  content: string; // content required
-  center?: boolean; // center the content
-  type?: string; // message type: info,success,warning,error
-  duration?: number; // duration to close the message
-  showClose?: boolean; // Whether to display the close button
-  showTypeIcon?: boolean; // Whether to display the type icon, the default value is true
-  typeIcon?: string; // custom the type icon
-  closeIcon?: string; // custom the close icon
-  container?: string | HTMLElement; // mounted element
-  removeClassName?: string[]; // Remove the message animation class name. Currently, the built-in animation class name values ​​are: fadeOut and scaleDown
-  startClassName?: string[]; // Add the message animation class name, currently built-in animation class name values: fadeIn and scaleUp
-  top?: number; // Used to customize the top offset value of each message
+  content?: string | Node;
+  center?: boolean;
+  type?: 'info' | 'success' | 'warning' | 'error' | 'loading';
+  duration?: number;
+  showClose?: boolean;
+  showTypeIcon?: boolean;
+  typeIcon?: string;
+  closeIcon?: string;
+  container?: string | HTMLElement;
+  removeClassName?: string[];
+  startClassName?: string[];
+  top?: number | string;
+  html?: boolean;
+  position?: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right';
+  offset?: number | string;
+  gap?: number;
+  maxCount?: number;
+  zIndex?: number;
+  maxDuration?: number;
+  clickToClose?: boolean;
+  pauseOnHover?: boolean;
+  prefix?: string;
+  onShow?: (info: { type: string; content: string | Node }) => void;
+  onClose?: (info: {
+    type: string;
+    content: string | Node;
+    reason: 'timeout' | 'manual' | 'destroy' | 'maxCount';
+  }) => void;
 }
 ```
 
-## import by cdn
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | `string \| Node` | `''` | Message content |
+| `center` | `boolean` | `false` | Center the content |
+| `type` | `string` | `'info'` | Message type, unknown values fall back to `info` |
+| `duration` | `number` | `2000` | Auto close delay, `0` means persistent |
+| `showClose` | `boolean` | `true` | Show the close button |
+| `showTypeIcon` | `boolean` | `true` | Show the type icon |
+| `typeIcon` | `string` | - | Custom type icon (HTML string) |
+| `closeIcon` | `string` | - | Custom close icon (HTML string) |
+| `container` | `string \| HTMLElement` | `document.body` | Mount container, resolved lazily |
+| `removeClassName` | `string[]` | `[]` | Leave animation classes, built-in `fadeOut`, `scaleUp` |
+| `startClassName` | `string[]` | `[]` | Enter animation classes, built-in `fadeIn`, `scaleDown` |
+| `top` | `number \| string` | `25` | Legacy alias of `offset` |
+| `html` | `boolean` | `false` | Parse `content` as HTML |
+| `position` | `string` | `'top'` | Position, supports `top` / `bottom` and left/right variants |
+| `offset` | `number \| string` | `25` | Offset from the viewport edge, supports `px`, `%`, `rem`, etc. |
+| `gap` | `number` | `10` | Gap between stacked messages (px) |
+| `maxCount` | `number` | `0` | Max messages per container, `0` means unlimited |
+| `zIndex` | `number` | `1000` | Message z-index |
+| `maxDuration` | `number` | `0` | Max auto close delay, `0` means unlimited |
+| `clickToClose` | `boolean` | `false` | Close the message on click |
+| `pauseOnHover` | `boolean` | `false` | Pause the countdown on hover |
+| `prefix` | `string` | `'ew-'` | Prefix for classes, icons, animations and CSS variables |
+| `onShow` | `function` | - | Fired after the message is shown |
+| `onClose` | `function` | - | Fired after the message is closed, includes the reason |
 
-```js
-// import the css
-// CDN:https://www.unpkg.com/ew-message/dist/ew-message.min.css
-// CDN:https://www.unpkg.com/ew-message/dist/ew-message.min.js
+## Instance methods
+
+```ts
+const msg = ewMessage({ content: 'before', duration: 0 });
+
+msg.update({ content: 'after', type: 'success' }); // update in place
+await msg.destroy(); // destroy, returns a Promise
+await msg.destroy({ animate: true }); // destroy with animation
 ```
 
-## use in component
+`Message.clearAll(container?)` / `ewMessage.clearAll(container?)` clears every message in a container:
 
-```js
-import ewMessage from 'ewMessage';
-// import css
-import 'ew-message/dist/ew-message.min.css';
-const msg = ewMessage(option); // option is a configuration object, see above for details
+```ts
+import ewMessage, { Message } from 'ew-message';
+
+await Message.clearAll('#app');
+await ewMessage.clearAll();
 ```
 
-For more details, please refer to the official website introduction [ew-message](https://eveningwater.github.io/ew-message/);
+## Types and exports
 
-# update log
+```ts
+import ewMessage, {
+  Message,
+  ewMessageEnumType,
+  type ewMessageOption,
+  type ewMessagePosition,
+  type ewMessageCloseInfo
+} from 'ew-message';
+```
 
-- 0.0.1 ~ 0.0.4: Added basic functions of message。
-- 0.0.5: update the ts about import。
-- 0.0.6: add destroy method。
-- 0.0.7: Improved the typescript, added the maximum closing time attribute maxDuration, and modified the default closing time。
+## Theming
+
+Styles are now driven by CSS variables, so theming does not require selector overrides:
+
+```css
+:root {
+  --ew-message-min-width: 320px;
+  --ew-message-radius: 8px;
+  --ew-message-z-index: 2000;
+  --ew-message-bg: #fff;
+  --ew-message-border-color: #e5e6eb;
+  --ew-message-color: #1d2129;
+}
+```
+
+Available variables: `--ew-message-min-width`, `--ew-message-padding`, `--ew-message-radius`, `--ew-message-font-size`, `--ew-message-z-index`, `--ew-message-offset`, `--ew-message-horizontal-offset`, `--ew-message-icon-size`, `--ew-message-bg`, `--ew-message-border-color`, `--ew-message-color`.
+
+> When using a custom `prefix`, rebuild the SCSS with a matching `$prefix`; otherwise runtime classes and styles will not match.
+
+## Update log
+
+- 0.0.1 ~ 0.0.4: Added basic functions of message.
+- 0.0.5: update the ts about import.
+- 0.0.6: add destroy method.
+- 0.0.7: Improved the typescript, added the maximum closing time attribute maxDuration, and modified the default closing time.
 - 0.0.8: Added showTypeIcon and typeIcon attributes and closeIcon for configuring icons, and added the tool method createElement.
 - 0.0.9: Added container, immediate, removeClassName, removeClassNameSymbol configuration attributes, and added on, off, addClass tool methods.
 - 0.1.0: Fixed ts type errors, added messageZIndex attribute.
@@ -87,5 +186,7 @@ For more details, please refer to the official website introduction [ew-message]
 - 0.1.5: Removed a lot of unnecessary code APIs and logic.
 - 0.1.6: Fixed ts type issues, optimized some codes, improved unit tests, and added a loading message.
 - 0.1.7: Fixed ts type issues, fixed the problem of being unable to close the message.
-- 0.1.8: Fixed a problem with redirect location。
-- 0.1.8-beta.x: Some optimizations
+- 0.1.8: Fixed a problem with redirect location.
+- 0.1.9: SSR-safe import; added onShow/onClose, update, clearAll, html, position, offset, gap, maxCount, zIndex, maxDuration, clickToClose, pauseOnHover and prefix; CSS variable theming, animation, accessibility and packaging fixes.
+
+For more details, please refer to the official website introduction [ew-message](https://eveningwater.github.io/ew-message/).

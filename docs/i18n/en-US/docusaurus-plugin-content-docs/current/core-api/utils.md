@@ -27,7 +27,7 @@ util.isFunction(null); // false
 
 ## isDom
 
-This util function indicates whether it is a dom element and passes in a parameter that needs to be judged. For example:
+This util function indicates whether it is a dom element and passes in a parameter that needs to be judged. It safely returns `false` when `window` is unavailable (e.g. SSR). For example:
 
 ```ts
 const div = document.querySelector('#app');
@@ -116,29 +116,58 @@ util.$$('.child');
 
 ## createElement(new in 0.0.8)
 
-This utility function is used to create a DOM element based on a template string. The template string can bring in child elements, such as:
+This util function creates a `DocumentFragment` from a template string. The template can include child elements, such as:
 
 ```ts
-const html = util.createElement(`<div><span></span></div>`);
-console.log(html); // Return div node
+const fragment = util.createElement(`<div><span></span></div>`);
+console.log(fragment); // DocumentFragment, mount it with appendChild
+```
+
+## create
+
+This util function creates a DOM element by tag name, such as:
+
+```ts
+const div = util.create('div');
+util.addClass('box', div);
+```
+
+## hasClass
+
+This util function checks whether an element contains a class name. The parameters are the class name and the element:
+
+```ts
+const app = util.$('#app');
+util.hasClass('app', app); // true or false
+```
+
+## removeNode
+
+This util function removes a DOM node. It prefers removing through the parent element and falls back to `remove()`:
+
+```ts
+const app = util.$('#app');
+util.removeNode(app);
 ```
 
 ## addClass(new in 0.0.9)
 
-This utility function is used to add a class name to a DOM element. Two parameters need to be passed in, such as:
+This util function adds class names to a DOM element. The first parameter accepts a string or a string array, and the second parameter is the element:
 
 ```ts
-const html = util.addClass(`app`, util.$('#app'));
-// Add the app class name to the element with id app
+util.addClass('app', util.$('#app'));
+util.addClass(['app', 'active'], util.$('#app'));
+// Add app and active to the element with id app
 ```
 
 ## removeClass(0.1.1 New)
 
-This utility function is used to remove the class name from the DOM element. Two parameters need to be passed in, such as:
+This util function removes class names from a DOM element. The parameters are the same as addClass:
 
 ```ts
-const html = util.removeClass(`app`, util.$('#app'));
-// Remove the app class name from the element with id app. If it contains the app class name
+util.removeClass('app', util.$('#app'));
+util.removeClass(['app', 'active'], util.$('#app'));
+// Remove app and active from the element with id app
 ```
 
 ## off(New in 0.0.9)
@@ -177,4 +206,21 @@ This method is used to determine whether a node can be deleted. The parameter is
 ```ts
 const test = document.getElementById('test');
 util.isRemoveNode(test); // true
+```
+
+## isDev (new in 0.1.9)
+
+This util function checks whether the current environment is development. It reads `__DEV__` and safely returns `false` when it is undefined.
+
+```ts
+util.isDev(); // true in development, false in production
+```
+
+## isNodeContent (new in 0.1.9)
+
+This util function checks whether a value is a DOM node, commonly used to decide whether `content` can be appended directly. It does not touch the `Node` global in SSR.
+
+```ts
+util.isNodeContent(document.createElement('span')); // true
+util.isNodeContent('text'); // false
 ```

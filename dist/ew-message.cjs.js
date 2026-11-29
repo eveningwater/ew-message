@@ -1,0 +1,749 @@
+/*!
+ * ewMeassage.js v0.1.9
+ * (c) 2023-2026 eveningwater 
+ * Released under the MIT License.
+ */
+'use strict';
+
+var ewMessageEnumType;
+(function (ewMessageEnumType) {
+    ewMessageEnumType["success"] = "success";
+    ewMessageEnumType["info"] = "info";
+    ewMessageEnumType["warning"] = "warning";
+    ewMessageEnumType["error"] = "error";
+    ewMessageEnumType["loading"] = "loading";
+})(ewMessageEnumType || (ewMessageEnumType = {}));
+
+const typeMap = {
+    success: ewMessageEnumType.success,
+    info: ewMessageEnumType.info,
+    warning: ewMessageEnumType.warning,
+    error: ewMessageEnumType.error,
+    loading: ewMessageEnumType.loading
+};
+const messageTypeList = Object.values(ewMessageEnumType);
+const messagePositionList = [
+    "top",
+    "top-left",
+    "top-right",
+    "bottom",
+    "bottom-left",
+    "bottom-right"
+];
+const defaultMessageOption = Object.freeze({
+    content: '',
+    center: false,
+    type: ewMessageEnumType.info,
+    duration: 2000,
+    showClose: true,
+    showTypeIcon: true,
+    container: undefined,
+    removeClassName: [],
+    startClassName: [],
+    top: undefined,
+    html: false,
+    position: "top",
+    offset: `${25}px`,
+    gap: 10,
+    maxCount: 0,
+    zIndex: 1000,
+    maxDuration: 0,
+    clickToClose: false,
+    pauseOnHover: false,
+    prefix: "ew-",
+    onShow: undefined,
+    onClose: undefined
+});
+const utilAnimationRemoveClassNames = Object.freeze(['fadeOut', 'scaleUp']);
+const utilAnimationAddClassNames = Object.freeze(['fadeIn', 'scaleDown']);
+const baseTopUnit = 25;
+
+// 图标缓存
+const iconCache = new Map();
+const createCachedIcon = (type, prefix, iconFn) => {
+    const key = `${type}_${prefix}`;
+    if (!iconCache.has(key)) {
+        iconCache.set(key, iconFn(prefix));
+    }
+    return iconCache.get(key);
+};
+const successIcon = (prefix) => `<svg t="1695191725930" class="${prefix}message-icon ${prefix}message-success-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4394" aria-hidden="true" focusable="false"><path d="M512 97.52381c228.912762 0 414.47619 185.563429 414.47619 414.47619s-185.563429 414.47619-414.47619 414.47619S97.52381 740.912762 97.52381 512 283.087238 97.52381 512 97.52381z m193.194667 218.331428L447.21981 581.315048l-103.936-107.812572-52.662858 50.761143 156.379429 162.230857 310.662095-319.683047-52.467809-50.956191z" p-id="4395" fill="currentColor"></path></svg>`;
+const warningIcon = (prefix) => `<svg t="1695191794405" class="${prefix}message-icon ${prefix}message-warning-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5405" aria-hidden="true" focusable="false"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296z m32 440c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48z" p-id="5406" fill="currentColor"></path></svg>`;
+const errorIcon = (prefix) => `<svg t="1695191861829" class="${prefix}message-icon ${prefix}message-error-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6407" aria-hidden="true" focusable="false"><path d="M512 64.303538c-247.25636 0-447.696462 200.440102-447.696462 447.696462 0 247.254314 200.440102 447.696462 447.696462 447.696462s447.696462-200.440102 447.696462-447.696462S759.25636 64.303538 512 64.303538zM710.491727 665.266709c12.491499 12.491499 12.489452 32.729425-0.002047 45.220924-6.246261 6.246261-14.429641 9.370415-22.611997 9.370415s-16.363689-3.121084-22.60995-9.366322L512 557.222971 358.730221 710.491727c-6.246261 6.246261-14.429641 9.366322-22.611997 9.366322s-16.365736-3.125177-22.611997-9.370415c-12.491499-12.491499-12.491499-32.729425 0-45.220924l153.268756-153.266709L313.50725 358.730221c-12.491499-12.491499-12.489452-32.729425 0.002047-45.220924s32.729425-12.495592 45.220924-0.004093l153.268756 153.268756 153.268756-153.268756c12.491499-12.491499 32.729425-12.487406 45.220924 0.004093s12.493545 32.729425 0.002047 45.220924L557.225017 512 710.491727 665.266709z" fill="currentColor" p-id="6408"></path></svg>`;
+const infoIcon = (prefix) => `<svg t="1695191942528" class="${prefix}message-icon ${prefix}message-info-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7731" id="mx_n_1695191942529" aria-hidden="true" focusable="false"><path d="M512 1024A512 512 0 1 1 512 0a512 512 0 0 1 0 1024zM448 448v384h128V448H448z m0-256v128h128V192H448z" fill="currentColor" p-id="7732"></path></svg>`;
+const loadingIcon = (prefix) => `<svg viewBox="0 0 1024 1024" class="${prefix}message-icon ${prefix}message-loading-icon" focusable="false" data-icon="loading" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"></path></svg>`;
+const closeIcon = (prefix) => createCachedIcon('close', prefix, (p) => `<svg t="1690189203554" class="${p}message-close-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2272" fill="currentColor" aria-hidden="true" focusable="false"><path d="M504.224 470.288l207.84-207.84a16 16 0 0 1 22.608 0l11.328 11.328a16 16 0 0 1 0 22.624l-207.84 207.824 207.84 207.84a16 16 0 0 1 0 22.608l-11.328 11.328a16 16 0 0 1-22.624 0l-207.824-207.84-207.84 207.84a16 16 0 0 1-22.608 0l-11.328-11.328a16 16 0 0 1 0-22.624l207.84-207.824-207.84-207.84a16 16 0 0 1 0-22.608l11.328-11.328a16 16 0 0 1 22.624 0l207.824 207.84z" p-id="2273"></path></svg>`);
+const typeIconMap = {
+    success: (prefix) => createCachedIcon('success', prefix, successIcon),
+    warning: (prefix) => createCachedIcon('warning', prefix, warningIcon),
+    info: (prefix) => createCachedIcon('info', prefix, infoIcon),
+    error: (prefix) => createCachedIcon('error', prefix, errorIcon),
+    loading: (prefix) => createCachedIcon('loading', prefix, loadingIcon)
+};
+
+const MESSAGE_WARNING_PREFIX = '[Message Warning]: ';
+const MESSAGE_TYPE_WARNING = `${MESSAGE_WARNING_PREFIX}Message type need not to pass!`;
+const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;
+
+const warn$1 = (...v) => console.warn(...v);
+
+const isString = (v) => typeof v === "string";
+const isNumber = (v) => typeof v === "number" && !Number.isNaN(v);
+const isObject$1 = (v) => typeof v === "object" && !!v;
+const isArray = (v) => Array.isArray(v);
+const isFunction = (value) => typeof value === "function";
+const isDev = () => !!false;
+const isNodeContent = (v) => typeof Node !== "undefined" && v instanceof Node;
+const isDom = (el) => {
+    if (typeof window === "undefined") {
+        return false;
+    }
+    return el instanceof HTMLElement ||
+        el instanceof HTMLCollection ||
+        el instanceof NodeList ||
+        (typeof el === 'object' && el !== null &&
+            'nodeType' in el && el.nodeType === 1);
+};
+const toArray = (v) => Array.from(v);
+const hasOwn$1 = (v, prop) => Object.prototype.hasOwnProperty.call(v, prop);
+const $$ = (v, el = document) => el.querySelectorAll(v);
+const $ = (v, el = document) => el.querySelector(v);
+const create = (v) => document.createElement(v);
+const createElement = (temp) => document
+    .createRange()
+    .createContextualFragment(temp);
+const wrapperArrayValue = (v) => (Array.isArray(v) ? v : [v]);
+const addClass = (v, el) => el.classList.add(...wrapperArrayValue(v));
+const hasClass = (v, el) => el.classList.contains(v);
+const removeClass = (v, el) => el.classList.remove(...wrapperArrayValue(v));
+const on = (element, type, handler, useCapture = false) => {
+    if (element && type && handler) {
+        element.addEventListener(type, handler, useCapture);
+    }
+};
+const off = (element, type, handler, useCapture = false) => {
+    if (element && type && handler) {
+        element.removeEventListener(type, handler, useCapture);
+    }
+};
+const isRemoveNode = (item) => isDom(item) &&
+    isDom(item.parentElement) &&
+    isFunction(item.parentElement.removeChild);
+const removeNode = (item) => {
+    if (!item) {
+        return;
+    }
+    if (isRemoveNode(item)) {
+        item.parentElement?.removeChild(item);
+    }
+    else {
+        item.remove();
+    }
+};
+
+var util = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    isString: isString,
+    isNumber: isNumber,
+    isObject: isObject$1,
+    isArray: isArray,
+    isFunction: isFunction,
+    isDev: isDev,
+    isNodeContent: isNodeContent,
+    isDom: isDom,
+    toArray: toArray,
+    hasOwn: hasOwn$1,
+    $$: $$,
+    $: $,
+    create: create,
+    createElement: createElement,
+    wrapperArrayValue: wrapperArrayValue,
+    addClass: addClass,
+    hasClass: hasClass,
+    removeClass: removeClass,
+    on: on,
+    off: off,
+    isRemoveNode: isRemoveNode,
+    removeNode: removeNode,
+    warn: warn$1
+});
+
+const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
+const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
+const ANIMATION_FALLBACK_DURATION = 350;
+const isMessageType = (type) => isString(type) && messageTypeList.includes(type);
+const isMessagePosition = (position) => isString(position) && messagePositionList.includes(position);
+const normalizeOptions = (option) => {
+    const optionObject = isObject$1(option) ? option : {};
+    hasOwn$1(optionObject, "duration");
+    const result = {
+        ...defaultMessageOption,
+        removeClassName: [...defaultMessageOption.removeClassName],
+        startClassName: [...defaultMessageOption.startClassName]
+    };
+    if (isString(option)) {
+        result.content = option;
+    }
+    else if (isObject$1(option)) {
+        Object.assign(result, option);
+    }
+    if (!isMessageType(result.type)) {
+        result.type = ewMessageEnumType.info;
+    }
+    if (!isString(result.content) && !isNodeContent(result.content)) {
+        result.content = "";
+    }
+    if (!isNumber(result.duration) || result.duration < 0) {
+        result.duration = defaultMessageOption.duration;
+    }
+    if (!isArray(result.removeClassName)) {
+        result.removeClassName = [];
+    }
+    else {
+        result.removeClassName = result.removeClassName.filter(isString);
+    }
+    if (!isArray(result.startClassName)) {
+        result.startClassName = [];
+    }
+    else {
+        result.startClassName = result.startClassName.filter(isString);
+    }
+    if (!isMessagePosition(result.position)) {
+        result.position = defaultMessageOption.position;
+    }
+    result.offset = getOffsetTop(hasOwn$1(optionObject, "offset")
+        ? optionObject.offset
+        : hasOwn$1(optionObject, "top")
+            ? optionObject.top
+            : result.offset);
+    result.center = !!result.center;
+    result.html = !!result.html;
+    result.showClose = !!result.showClose;
+    result.showTypeIcon = !!result.showTypeIcon;
+    result.clickToClose = !!result.clickToClose;
+    result.pauseOnHover = !!result.pauseOnHover;
+    result.gap = isNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
+    result.maxCount =
+        isNumber(result.maxCount) && result.maxCount >= 0
+            ? Math.floor(result.maxCount)
+            : defaultMessageOption.maxCount;
+    result.zIndex = isNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
+    result.maxDuration =
+        isNumber(result.maxDuration) && result.maxDuration > 0
+            ? result.maxDuration
+            : defaultMessageOption.maxDuration;
+    result.prefix =
+        isString(result.prefix) && result.prefix.trim()
+            ? result.prefix.trim()
+            : defaultMessageOption.prefix;
+    if (!result.prefix.endsWith("-")) {
+        result.prefix += "-";
+    }
+    result.onShow = isFunction(result.onShow) ? result.onShow : undefined;
+    result.onClose = isFunction(result.onClose) ? result.onClose : undefined;
+    return result;
+};
+const getOffsetTop = (top) => {
+    if (isNumber(top)) {
+        return `${top}px`;
+    }
+    if (isString(top)) {
+        const value = top.trim();
+        if (!value) {
+            return `${baseTopUnit}px`;
+        }
+        if (NUMBER_REGEXP.test(value)) {
+            return `${value}px`;
+        }
+        if (CSS_LENGTH_REGEXP.test(value)) {
+            return value;
+        }
+    }
+    return `${baseTopUnit}px`;
+};
+const handleAnimationNode = (el, classNameList, stylePrefix, existClassNames, callback) => {
+    const finalClassNames = [];
+    classNameList.forEach((className) => {
+        const value = className.trim();
+        if (!value) {
+            return;
+        }
+        const finalName = existClassNames.includes(value)
+            ? `${stylePrefix}message-${value}`
+            : value;
+        if (!finalClassNames.includes(finalName)) {
+            finalClassNames.push(finalName);
+        }
+    });
+    if (finalClassNames.length === 0) {
+        callback?.(finalClassNames);
+        return;
+    }
+    finalClassNames.forEach((className) => addClass(className, el));
+    let finished = false;
+    let timer = null;
+    const finish = () => {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        el.removeEventListener("animationend", animationEndHandler);
+        callback?.(finalClassNames);
+    };
+    const animationEndHandler = () => finish();
+    on(el, "animationend", animationEndHandler);
+    // 兜底：宿主主题覆盖或移除动画时，避免节点永远无法移除
+    timer = setTimeout(finish, ANIMATION_FALLBACK_DURATION);
+};
+const getDocumentBody = () => {
+    if (typeof document === "undefined" || !document.body) {
+        throw new Error(MESSAGE_DOCUMENT_WARNING);
+    }
+    return document.body;
+};
+const checkContainer = (el) => {
+    if (isDom(el)) {
+        return el;
+    }
+    const body = getDocumentBody();
+    if (isString(el)) {
+        const container = $(el);
+        if (!container) {
+            return body;
+        }
+        return container;
+    }
+    return body;
+};
+
+const MESSAGE_HEIGHT_FALLBACK = 50;
+class Message {
+    options;
+    el;
+    closeBtnEl;
+    container;
+    instances;
+    closeHandler = null;
+    keydownHandler = null;
+    clickHandler = null;
+    mouseEnterHandler = null;
+    mouseLeaveHandler = null;
+    animationFrameId = null;
+    closeTimerId = null;
+    remainingDuration = 0;
+    timerStartedAt = 0;
+    shown = false;
+    closed = false;
+    destroyed = false;
+    static registry = new WeakMap();
+    constructor(options) {
+        this.options = normalizeOptions(options);
+        this.el = null;
+        this.closeBtnEl = null;
+        this.instances = null;
+        this.container = checkContainer(this.options.container);
+        this.register();
+        this.render();
+        this.enforceMaxCount();
+    }
+    static clearAll(container) {
+        const target = checkContainer(container);
+        const list = [...Message.getList(target)];
+        return Promise.all(list.map((message) => message.destroy())).then(() => undefined);
+    }
+    destroy(options = {}) {
+        if (this.destroyed) {
+            return Promise.resolve();
+        }
+        return this.dispose("destroy", options.animate === true);
+    }
+    render(opt) {
+        if (this.destroyed) {
+            return;
+        }
+        if (opt) {
+            this.options = normalizeOptions({ ...this.options, ...opt });
+        }
+        const { element } = this.createMessage();
+        this.animationAddNode(element, this.container);
+        this.updateInstances();
+        this.startTimer();
+        this.emitShow();
+    }
+    update(opt) {
+        if (this.destroyed || !this.el) {
+            return this;
+        }
+        const merged = { ...this.options, ...opt };
+        if (opt.top !== undefined && opt.offset === undefined) {
+            delete merged.offset;
+        }
+        const previousContainer = this.container;
+        this.options = normalizeOptions(merged);
+        const nextContainer = opt.container !== undefined
+            ? checkContainer(opt.container)
+            : previousContainer;
+        if (nextContainer !== previousContainer) {
+            this.unregister();
+            this.container = nextContainer;
+            this.register();
+        }
+        this.unbindInteractions();
+        this.paint(this.el);
+        this.updateInstances();
+        this.startTimer();
+        return this;
+    }
+    createMessage() {
+        const element = create("div");
+        this.el = element;
+        this.paint(element);
+        return {
+            element,
+            closeBtnEl: this.closeBtnEl,
+        };
+    }
+    setTop(nodeList) {
+        const nodes = toArray(nodeList);
+        if (nodes.length === 0) {
+            return;
+        }
+        const { gap } = this.options;
+        const base = this.options.offset;
+        const offsetVarName = this.cssVarName("offset");
+        const updateStyles = () => {
+            nodes.forEach((node, index) => {
+                const height = node.offsetHeight || MESSAGE_HEIGHT_FALLBACK;
+                const finalOffset = index === 0
+                    ? base
+                    : `calc(${base} + ${index * (height + gap)}px)`;
+                node.style.setProperty(offsetVarName, finalOffset);
+            });
+        };
+        if (typeof requestAnimationFrame === "function" && typeof jest === "undefined") {
+            this.animationFrameId = requestAnimationFrame(() => {
+                updateStyles();
+                this.animationFrameId = null;
+            });
+        }
+        else {
+            updateStyles();
+        }
+    }
+    animationAddNode(el, container) {
+        const { startClassName, prefix } = this.options;
+        if (startClassName.length > 0) {
+            handleAnimationNode(el, startClassName, prefix, [...utilAnimationAddClassNames], (res) => {
+                res.forEach((className) => removeClass(className, el));
+            });
+        }
+        container.appendChild(el);
+    }
+    animationRemoveNode(el, isDestroy = false) {
+        return this.removeMessage(el, !isDestroy, isDestroy ? "destroy" : "manual");
+    }
+    close(nodes = [], time = 0, isDestroy = false, reason) {
+        const closeReason = reason ?? (isDestroy ? "destroy" : "manual");
+        const targets = nodes.length > 0 ? nodes : this.el ? [this.el] : [];
+        if (targets.length === 0) {
+            this.emitClose(closeReason);
+            return;
+        }
+        if (!isDestroy) {
+            this.clearTimer();
+        }
+        const delay = this.effectiveDuration(Math.max(0, time));
+        const closeHandler = () => {
+            targets.forEach((item) => {
+                void this.removeMessage(item, !isDestroy, closeReason);
+            });
+        };
+        if (isDestroy) {
+            closeHandler();
+        }
+        else if (delay <= 0) {
+            this.closeTimerId = setTimeout(closeHandler, 0);
+        }
+        else {
+            this.closeTimerId = setTimeout(closeHandler, delay);
+        }
+    }
+    paint(el) {
+        el.className = "";
+        el.innerHTML = "";
+        this.closeBtnEl = null;
+        this.applyBaseAttributes(el);
+        const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
+        if (showTypeIcon) {
+            el.appendChild(createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
+        }
+        el.appendChild(this.createContent());
+        if (showClose) {
+            this.createCloseButton(el);
+        }
+        this.bindInteractions(el);
+    }
+    applyBaseAttributes(el) {
+        const { prefix, type, center, position, zIndex } = this.options;
+        addClass([`${prefix}message`, `${prefix}message-${type}`], el);
+        if (center) {
+            addClass(`${prefix}message-center`, el);
+        }
+        addClass(`${prefix}message-${position}`, el);
+        el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
+        el.setAttribute("role", type === "error" ? "alert" : "status");
+        el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
+        el.setAttribute("aria-atomic", "true");
+    }
+    createContent() {
+        const p = create("p");
+        const { content, html } = this.options;
+        if (isNodeContent(content)) {
+            p.appendChild(content);
+        }
+        else if (html) {
+            p.appendChild(createElement(content));
+        }
+        else {
+            p.textContent = content;
+        }
+        return p;
+    }
+    createCloseButton(el) {
+        const { prefix, closeIcon: customCloseIcon } = this.options;
+        const closeBtn = create("i");
+        this.closeBtnEl = closeBtn;
+        addClass(`${prefix}message-close`, closeBtn);
+        closeBtn.setAttribute("role", "button");
+        closeBtn.setAttribute("tabindex", "0");
+        closeBtn.setAttribute("aria-label", "Close");
+        closeBtn.appendChild(createElement(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
+        this.closeHandler = (event) => {
+            event?.stopPropagation();
+            this.close([el], 0, false, "manual");
+        };
+        this.keydownHandler = (event) => {
+            if (event.key === "Enter" ||
+                event.key === " " ||
+                event.key === "Spacebar") {
+                event.preventDefault();
+                event.stopPropagation();
+                this.close([el], 0, false, "manual");
+            }
+        };
+        on(closeBtn, "click", this.closeHandler);
+        on(closeBtn, "keydown", this.keydownHandler);
+        el.appendChild(closeBtn);
+    }
+    bindInteractions(el) {
+        const { clickToClose, pauseOnHover } = this.options;
+        if (clickToClose) {
+            this.clickHandler = () => this.close([el], 0, false, "manual");
+            on(el, "click", this.clickHandler);
+        }
+        if (pauseOnHover) {
+            this.mouseEnterHandler = () => this.pauseTimer();
+            this.mouseLeaveHandler = () => this.resumeTimer();
+            on(el, "mouseenter", this.mouseEnterHandler);
+            on(el, "mouseleave", this.mouseLeaveHandler);
+        }
+    }
+    unbindInteractions() {
+        if (this.closeBtnEl && this.closeHandler) {
+            off(this.closeBtnEl, "click", this.closeHandler);
+        }
+        if (this.closeBtnEl && this.keydownHandler) {
+            off(this.closeBtnEl, "keydown", this.keydownHandler);
+        }
+        if (this.el && this.clickHandler) {
+            off(this.el, "click", this.clickHandler);
+        }
+        if (this.el && this.mouseEnterHandler) {
+            off(this.el, "mouseenter", this.mouseEnterHandler);
+        }
+        if (this.el && this.mouseLeaveHandler) {
+            off(this.el, "mouseleave", this.mouseLeaveHandler);
+        }
+        this.closeHandler = null;
+        this.keydownHandler = null;
+        this.clickHandler = null;
+        this.mouseEnterHandler = null;
+        this.mouseLeaveHandler = null;
+    }
+    startTimer() {
+        this.clearTimer();
+        const duration = this.effectiveDuration(this.options.duration);
+        if (duration <= 0 || this.closed) {
+            return;
+        }
+        this.remainingDuration = duration;
+        this.timerStartedAt = Date.now();
+        this.closeTimerId = setTimeout(() => {
+            this.closeTimerId = null;
+            this.close(this.el ? [this.el] : [], 0, false, "timeout");
+        }, duration);
+    }
+    pauseTimer() {
+        if (!this.closeTimerId) {
+            return;
+        }
+        this.clearTimer();
+        const elapsed = Date.now() - this.timerStartedAt;
+        this.remainingDuration = Math.max(0, this.remainingDuration - elapsed);
+    }
+    resumeTimer() {
+        if (this.remainingDuration <= 0 || this.closed) {
+            return;
+        }
+        this.clearTimer();
+        this.timerStartedAt = Date.now();
+        this.closeTimerId = setTimeout(() => {
+            this.closeTimerId = null;
+            this.close(this.el ? [this.el] : [], 0, false, "timeout");
+        }, this.remainingDuration);
+    }
+    clearTimer() {
+        if (this.closeTimerId) {
+            clearTimeout(this.closeTimerId);
+            this.closeTimerId = null;
+        }
+    }
+    effectiveDuration(duration) {
+        const { maxDuration } = this.options;
+        return maxDuration > 0 ? Math.min(duration, maxDuration) : duration;
+    }
+    removeMessage(el, animate, reason) {
+        const finish = () => {
+            this.unbindInteractions();
+            removeNode(el);
+            if (this.el === el) {
+                this.el = null;
+                this.closeBtnEl = null;
+            }
+            this.emitClose(reason);
+            this.unregister();
+            this.updateInstances();
+        };
+        if (!animate || this.options.removeClassName.length === 0) {
+            finish();
+            return Promise.resolve();
+        }
+        return this.animateRemoval(el).then(finish);
+    }
+    animateRemoval(el) {
+        const { removeClassName, prefix } = this.options;
+        if (removeClassName.length === 0) {
+            return Promise.resolve();
+        }
+        return new Promise((resolve) => {
+            handleAnimationNode(el, removeClassName, prefix, [...utilAnimationRemoveClassNames], () => resolve());
+        });
+    }
+    emitShow() {
+        if (this.shown) {
+            return;
+        }
+        this.shown = true;
+        this.options.onShow?.({
+            type: this.options.type,
+            content: this.options.content,
+        });
+    }
+    emitClose(reason) {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        const info = {
+            type: this.options.type,
+            content: this.options.content,
+            reason,
+        };
+        this.options.onClose?.(info);
+    }
+    updateInstances() {
+        this.instances = $$(`.${this.options.prefix}message`, this.container);
+        if (this.instances.length > 0) {
+            this.setTop(this.instances);
+        }
+    }
+    enforceMaxCount() {
+        const { maxCount } = this.options;
+        if (maxCount <= 0) {
+            return;
+        }
+        const list = Message.getList(this.container);
+        if (list.length <= maxCount) {
+            return;
+        }
+        const removable = list.filter((item) => item !== this && item.el);
+        while (list.length > maxCount && removable.length > 0) {
+            const oldest = removable.shift();
+            void oldest.dispose("maxCount", false);
+        }
+    }
+    dispose(reason, animate) {
+        this.destroyed = true;
+        this.clearTimer();
+        if (this.animationFrameId !== null) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+        }
+        const el = this.el;
+        if (el) {
+            return this.removeMessage(el, animate, reason);
+        }
+        this.unregister();
+        this.emitClose(reason);
+        return Promise.resolve();
+    }
+    cssVarName(name) {
+        return `--${this.options.prefix}message-${name}`;
+    }
+    register() {
+        const list = Message.getList(this.container);
+        if (!list.includes(this)) {
+            list.push(this);
+        }
+    }
+    unregister() {
+        const list = Message.getList(this.container);
+        const index = list.indexOf(this);
+        if (index >= 0) {
+            list.splice(index, 1);
+        }
+    }
+    static getList(container) {
+        let list = Message.registry.get(container);
+        if (!list) {
+            list = [];
+            Message.registry.set(container, list);
+        }
+        return list;
+    }
+}
+
+const isDevMode = () => !!false;
+const ewMessage = ((options = {}) => new Message(options));
+ewMessage.util = util;
+ewMessage.Message = Message;
+ewMessage.ewMessageEnumType = ewMessageEnumType;
+ewMessage.clearAll = (container) => Message.clearAll(container);
+const { hasOwn, isObject, warn } = util;
+for (let key in typeMap) {
+    ewMessage[key] = (option) => {
+        const messageOption = normalizeOptions(option);
+        if (isObject(option) &&
+            hasOwn(option, 'type') &&
+            isDevMode()) {
+            warn(MESSAGE_TYPE_WARNING);
+        }
+        return new Message({ ...messageOption, type: key });
+    };
+}
+
+module.exports = ewMessage;

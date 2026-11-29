@@ -1,5 +1,5 @@
 import { ewMessageEnumType } from "./enum";
-import { ewMessageOption } from "./options";
+import { ewMessageResolvedOption } from "./options";
 
 export type ewMessageType = {
   [prop in ewMessageEnumType]: string;
@@ -13,16 +13,40 @@ export const typeMap: ewMessageType = {
   loading: ewMessageEnumType.loading
 };
 
-export const defaultMessageOption: Readonly<ewMessageOption> = Object.freeze({
+export const messageTypeList = Object.values(ewMessageEnumType);
+
+export const messagePositionList = [
+  "top",
+  "top-left",
+  "top-right",
+  "bottom",
+  "bottom-left",
+  "bottom-right"
+] as const;
+
+export const defaultMessageOption: Readonly<ewMessageResolvedOption> = Object.freeze({
   content: '',
   center: false,
-  type: 'info',
+  type: ewMessageEnumType.info,
   duration: 2000,
   showClose: true,
   showTypeIcon: true,
-  container: document.body,
+  container: undefined,
   removeClassName: [],
-  startClassName: []
+  startClassName: [],
+  top: undefined,
+  html: false,
+  position: "top",
+  offset: `${25}px`,
+  gap: 10,
+  maxCount: 0,
+  zIndex: 1000,
+  maxDuration: 0,
+  clickToClose: false,
+  pauseOnHover: false,
+  prefix: "ew-",
+  onShow: undefined,
+  onClose: undefined
 });
 
 export const utilAnimationRemoveClassNames = Object.freeze(['fadeOut', 'scaleUp']);
