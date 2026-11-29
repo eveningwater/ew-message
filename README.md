@@ -195,5 +195,6 @@ Available variables: `--ew-message-min-width`, `--ew-message-padding`, `--ew-mes
 - 0.1.8: Fixed a problem with redirect location.
 - 0.1.9: SSR-safe import; added onShow/onClose, update, clearAll, html, position, offset, gap, maxCount, zIndex, maxDuration, clickToClose, pauseOnHover and prefix; CSS variable theming, animation, accessibility and packaging fixes.
 - 0.1.10: Built-in utils now come from `@ew-color-picker/utils` and it is a peer dependency (breaking: `ewMessage.util` is removed, import the utils from `@ew-color-picker/utils` instead; `addClass`/`hasClass`/`removeClass` take the element first); default/theme-first/theme-second styles are compiled separately again; npm package uses a `files` whitelist; build switched to `@rollup/plugin-typescript`.
+- 0.1.11: Warnings go through a unified logger that reuses the styled output of `@ew-color-picker/utils` (icon, color and timestamp kept, brand prefix removed), dependency bumped to `^2.0.18`; added a GitHub Actions workflow that publishes to npm on tag push.
 
 For more details, please refer to the official website introduction [ew-message](https://eveningwater.github.io/ew-message/).

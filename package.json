@@ -1,6 +1,6 @@
 {
   "name": "ew-message",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "一个基于typescript封装的消息提示框",
   "scripts": {
     "build": "npm run build:style && node scripts/build.js",
@@ -69,7 +69,7 @@
   "homepage": "https://eveningwater.github.io/ew-message/",
   "devDependencies": {
     "@babel/core": "^7.25.2",
-    "@ew-color-picker/utils": "^2.0.17",
+    "@ew-color-picker/utils": "^2.0.18",
     "@rollup/plugin-alias": "^4.0.4",
     "@rollup/plugin-replace": "^5.0.7",
     "@rollup/plugin-typescript": "8.5.0",
@@ -106,6 +106,6 @@
     }
   },
   "peerDependencies": {
-    "@ew-color-picker/utils": "^2.0.17"
+    "@ew-color-picker/utils": "^2.0.18"
   }
 }

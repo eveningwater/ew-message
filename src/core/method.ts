@@ -29,6 +29,7 @@ import {
   isString,
   on
 } from "../utils/util";
+import { warn } from "../utils/logger";
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
 const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
@@ -60,28 +61,28 @@ export const normalizeOptions = (
 
   if (!isMessageType(result.type)) {
     if (isDev()) {
-      console.warn(MESSAGE_TYPE_INVALID_WARNING);
+      warn(MESSAGE_TYPE_INVALID_WARNING);
     }
     result.type = ewMessageEnumType.info;
   }
 
   if (!isString(result.content) && !isNodeContent(result.content)) {
     if (isDev()) {
-      console.warn(MESSAGE_CONTENT_PARAM_WARNING);
+      warn(MESSAGE_CONTENT_PARAM_WARNING);
     }
     result.content = "";
   }
 
   if (!isNumber(result.duration) || result.duration < 0) {
     if (isDev() && explicitDuration) {
-      console.warn(MESSAGE_DURATION_INVALID_WARNING);
+      warn(MESSAGE_DURATION_INVALID_WARNING);
     }
     result.duration = defaultMessageOption.duration;
   }
 
   if (!isArray(result.removeClassName)) {
     if (isDev()) {
-      console.warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
+      warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
     }
     result.removeClassName = [];
   } else {
@@ -90,7 +91,7 @@ export const normalizeOptions = (
 
   if (!isArray(result.startClassName)) {
     if (isDev()) {
-      console.warn(MESSAGE_STAERT_CLASSNAME_WARNING);
+      warn(MESSAGE_STAERT_CLASSNAME_WARNING);
     }
     result.startClassName = [];
   } else {
@@ -99,7 +100,7 @@ export const normalizeOptions = (
 
   if (!isMessagePosition(result.position)) {
     if (isDev() && result.position !== undefined) {
-      console.warn(MESSAGE_POSITION_INVALID_WARNING);
+      warn(MESSAGE_POSITION_INVALID_WARNING);
     }
     result.position = defaultMessageOption.position;
   }
@@ -224,7 +225,7 @@ export const checkContainer = (el?: string | HTMLElement): HTMLElement => {
     const container = $(el);
     if (!container) {
       if (isDev()) {
-        console.warn(MESSAGE_CONTAINER_WARNING);
+        warn(MESSAGE_CONTAINER_WARNING);
       }
       return body;
     }

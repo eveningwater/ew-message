@@ -1,5 +1,5 @@
 /*!
- * ewMeassage.js v0.1.10
+ * ewMeassage.js v0.1.11
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
@@ -129,29 +129,19 @@
         return __assign.apply(this, arguments);
     };
 
+    function __spreadArray(to, from, pack) {
+        if (pack || arguments.length === 2) for (var i = 0, l = from.length, ar; i < l; i++) {
+            if (ar || !(i in from)) {
+                if (!ar) ar = Array.prototype.slice.call(from, 0, i);
+                ar[i] = from[i];
+            }
+        }
+        return to.concat(ar || Array.prototype.slice.call(from));
+    }
+
     typeof SuppressedError === "function" ? SuppressedError : function (error, suppressed, message) {
         var e = new Error(message);
         return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
-    };
-
-    var _toString = Object.prototype.toString;
-    var _arrSlice = Array.prototype.slice;
-    var _hasOwn = Object.prototype.hasOwnProperty;
-
-    // 基础类型守卫函数
-    var isNull = function (v) { return v === null; };
-    var isString = function (v) { return typeof v === 'string'; };
-    // 排除 NaN 的数值判断，用于需要参与运算的场景
-    var isValidNumber = function (v) {
-        return typeof v === 'number' && !Number.isNaN(v);
-    };
-    var isFunction = function (v) { return typeof v === 'function'; };
-    // 对象类型守卫函数
-    var isShallowObject = function (v) {
-        return typeof v === 'object' && !isNull(v);
-    };
-    var isArray = function (v) {
-        return _toString.call(v).slice(8, -1).toLowerCase() === 'array';
     };
 
     var isBrowser = typeof window !== 'undefined';
@@ -173,6 +163,92 @@
             // 忽略错误，supportsPassive 保持为 false
         }
     }
+
+    var assertLists = ['warn', 'error', 'log'];
+    // 样式配置
+    var STYLES = {
+        log: {
+            icon: '📝',
+            color: '#4CAF50',
+            bgColor: '#E8F5E8',
+            borderColor: '#4CAF50'
+        },
+        warn: {
+            icon: '⚠️',
+            color: '#FF9800',
+            bgColor: '#FFF3E0',
+            borderColor: '#FF9800'
+        },
+        error: {
+            icon: '❌',
+            color: '#F44336',
+            bgColor: '#FFEBEE',
+            borderColor: '#F44336'
+        }
+    };
+    // 样式内容
+    var styleCss = function (type) {
+        var style = STYLES[type];
+        return "color: ".concat(style.color, "; background: ").concat(style.bgColor, "; padding: 2px 6px; border-radius: 4px; border-left: 3px solid ").concat(style.borderColor, "; font-weight: bold;");
+    };
+    // 拼接带样式的日志参数，head 为图标、前缀、时间戳等头部内容
+    var formatArgs = function (type, head, args) {
+        // 检查第一个参数是否已经包含 %c（表示已经有自定义样式）
+        var firstArg = args[0];
+        var hasCustomStyle = typeof firstArg === 'string' && firstArg.includes('%c');
+        if (hasCustomStyle) {
+            // 如果已经有自定义样式，只添加头部，不添加我们的样式
+            return __spreadArray(["".concat(head, " ").concat(firstArg)], args.slice(1), true);
+        }
+        else {
+            // 否则使用我们的默认样式
+            return __spreadArray(["%c".concat(head), styleCss(type)], args, true);
+        }
+    };
+    // 创建带图标与颜色的日志方法，前缀可定制，便于其他库复用同一套日志样式
+    var createConsoleLogger = function (options) {
+        if (options === void 0) { options = {}; }
+        var prefix = options.prefix, _a = options.timestamp, timestamp = _a === void 0 ? true : _a; options.dev;
+        var logger = {};
+        assertLists.forEach(function (key) {
+            logger[key] = function () {
+                var v = [];
+                for (var _i = 0; _i < arguments.length; _i++) {
+                    v[_i] = arguments[_i];
+                }
+                var head = [
+                    STYLES[key].icon,
+                    prefix ? "[".concat(prefix, "]") : '',
+                    key.toUpperCase(),
+                    timestamp ? new Date().toLocaleTimeString() : ''
+                ]
+                    .filter(Boolean)
+                    .join(' ');
+                console[key].apply(console, formatArgs(key, head, v));
+            };
+        });
+        return logger;
+    };
+
+    var _toString = Object.prototype.toString;
+    var _arrSlice = Array.prototype.slice;
+    var _hasOwn = Object.prototype.hasOwnProperty;
+
+    // 基础类型守卫函数
+    var isNull = function (v) { return v === null; };
+    var isString = function (v) { return typeof v === 'string'; };
+    // 排除 NaN 的数值判断，用于需要参与运算的场景
+    var isValidNumber = function (v) {
+        return typeof v === 'number' && !Number.isNaN(v);
+    };
+    var isFunction = function (v) { return typeof v === 'function'; };
+    // 对象类型守卫函数
+    var isShallowObject = function (v) {
+        return typeof v === 'object' && !isNull(v);
+    };
+    var isArray = function (v) {
+        return _toString.call(v).slice(8, -1).toLowerCase() === 'array';
+    };
     function toArray(v) {
         if (!isShallowObject(v)) {
             return v;
@@ -316,7 +392,7 @@
 
     // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
     const isObject$1 = (v) => isShallowObject(v);
-    // 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
+    // 包内 isDev 在构建期就被折叠成了固定值（esm 恒 true、min 恒 false），
     // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
     const isDev$1 = () => !!true;
 
@@ -346,6 +422,16 @@
         wrapperArrayValue: wrapperArrayValue
     });
 
+    // 复用 @ew-color-picker/utils 的样式日志（图标、颜色、时间戳），不带品牌前缀；
+    // dev 传 false，是否输出由 ewMessage 自己的 isDev() 控制
+    const styledLogger = createConsoleLogger({ dev: false });
+    const defaultLogHandler = (message, level) => styledLogger[level](message);
+    let logHandler = defaultLogHandler;
+    const log = (message, level) => {
+        logHandler(message, level);
+    };
+    const warn = (message) => log(message, "warn");
+
     const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
     const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
     const ANIMATION_FALLBACK_DURATION = 350;
@@ -367,25 +453,25 @@
         }
         if (!isMessageType(result.type)) {
             {
-                console.warn(MESSAGE_TYPE_INVALID_WARNING);
+                warn(MESSAGE_TYPE_INVALID_WARNING);
             }
             result.type = ewMessageEnumType.info;
         }
         if (!isString(result.content) && !isNode(result.content)) {
             {
-                console.warn(MESSAGE_CONTENT_PARAM_WARNING);
+                warn(MESSAGE_CONTENT_PARAM_WARNING);
             }
             result.content = "";
         }
         if (!isValidNumber(result.duration) || result.duration < 0) {
             if (explicitDuration) {
-                console.warn(MESSAGE_DURATION_INVALID_WARNING);
+                warn(MESSAGE_DURATION_INVALID_WARNING);
             }
             result.duration = defaultMessageOption.duration;
         }
         if (!isArray(result.removeClassName)) {
             {
-                console.warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
+                warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
             }
             result.removeClassName = [];
         }
@@ -394,7 +480,7 @@
         }
         if (!isArray(result.startClassName)) {
             {
-                console.warn(MESSAGE_STAERT_CLASSNAME_WARNING);
+                warn(MESSAGE_STAERT_CLASSNAME_WARNING);
             }
             result.startClassName = [];
         }
@@ -403,7 +489,7 @@
         }
         if (!isMessagePosition(result.position)) {
             if (result.position !== undefined) {
-                console.warn(MESSAGE_POSITION_INVALID_WARNING);
+                warn(MESSAGE_POSITION_INVALID_WARNING);
             }
             result.position = defaultMessageOption.position;
         }
@@ -510,7 +596,7 @@
             const container = $(el);
             if (!container) {
                 {
-                    console.warn(MESSAGE_CONTAINER_WARNING);
+                    warn(MESSAGE_CONTAINER_WARNING);
                 }
                 return body;
             }
@@ -937,7 +1023,7 @@
             if (isObject(option) &&
                 hasOwn(option, 'type') &&
                 isDev()) {
-                console.warn(MESSAGE_TYPE_WARNING);
+                warn(MESSAGE_TYPE_WARNING);
             }
             return new Message({ ...messageOption, type: key });
         };

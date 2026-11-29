@@ -1,5 +1,5 @@
 /*!
- * ewMeassage.js v0.1.10
+ * ewMeassage.js v0.1.11
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
@@ -84,12 +84,11 @@ const typeIconMap = {
 };
 
 const MESSAGE_WARNING_PREFIX = '[Message Warning]: ';
-const MESSAGE_TYPE_WARNING = `${MESSAGE_WARNING_PREFIX}Message type need not to pass!`;
 const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;
 
 // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
 const isObject$1 = (v) => utils.isShallowObject(v);
-// 包内 isDev 在构建期就把 false 折叠成了固定值（esm 恒 true、min 恒 false），
+// 包内 isDev 在构建期就被折叠成了固定值（esm 恒 true、min 恒 false），
 // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
 const isDev$1 = () => !!false;
 
@@ -118,6 +117,10 @@ var util = /*#__PURE__*/Object.freeze({
     toArray: utils.toArray,
     wrapperArrayValue: utils.wrapperArrayValue
 });
+
+// 复用 @ew-color-picker/utils 的样式日志（图标、颜色、时间戳），不带品牌前缀；
+// dev 传 false，是否输出由 ewMessage 自己的 isDev() 控制
+utils.createConsoleLogger({ dev: false });
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
 const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
@@ -688,9 +691,7 @@ for (let key in typeMap) {
         const messageOption = normalizeOptions(option);
         if (isObject(option) &&
             hasOwn(option, 'type') &&
-            isDev()) {
-            console.warn(MESSAGE_TYPE_WARNING);
-        }
+            isDev()) ;
         return new Message({ ...messageOption, type: key });
     };
 }

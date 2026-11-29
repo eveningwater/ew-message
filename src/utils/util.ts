@@ -28,6 +28,6 @@ export {
 export const isObject = <T extends object>(v: unknown): v is T =>
   isShallowObject(v);
 
-// 包内 isDev 在构建期就把 __DEV__ 折叠成了固定值（esm 恒 true、min 恒 false），
+// 包内 isDev 在构建期就被折叠成了固定值（esm 恒 true、min 恒 false），
 // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
 export const isDev = () => typeof __DEV__ !== "undefined" && !!__DEV__;

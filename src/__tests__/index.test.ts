@@ -50,7 +50,9 @@ describe('ewMessage', () => {
         // @ts-ignore
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
         ewMessage.info(options);
-        expect(warnSpy).toHaveBeenCalledWith(MESSAGE_TYPE_WARNING);
+        expect(warnSpy).toHaveBeenCalled();
+        // 统一日志入口会在前面追加样式头部，消息体是最后一个参数
+        expect(warnSpy.mock.calls[0].at(-1)).toBe(MESSAGE_TYPE_WARNING);
         // @ts-ignore
         global.__DEV__ = false;
         warnSpy.mockRestore();

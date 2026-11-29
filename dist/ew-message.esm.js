@@ -1,9 +1,9 @@
 /*!
- * ewMeassage.js v0.1.10
+ * ewMeassage.js v0.1.11
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
-import { isShallowObject, $, $$, addClass, create, createByTemplate, hasClass, hasOwn as hasOwn$1, isArray, isDom, isFunction, isNode, isRemoveNode, isString, isValidNumber, off, on, removeClass, removeElement, toArray, wrapperArrayValue } from '@ew-color-picker/utils';
+import { isShallowObject, $, $$, addClass, create, createByTemplate, hasClass, hasOwn as hasOwn$1, isArray, isDom, isFunction, isNode, isRemoveNode, isString, isValidNumber, off, on, removeClass, removeElement, toArray, wrapperArrayValue, createConsoleLogger } from '@ew-color-picker/utils';
 
 var ewMessageEnumType;
 (function (ewMessageEnumType) {
@@ -94,7 +94,7 @@ const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not avail
 
 // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
 const isObject$1 = (v) => isShallowObject(v);
-// 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
+// 包内 isDev 在构建期就被折叠成了固定值（esm 恒 true、min 恒 false），
 // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
 const isDev$1 = () => !!true;
 
@@ -124,6 +124,16 @@ var util = /*#__PURE__*/Object.freeze({
     wrapperArrayValue: wrapperArrayValue
 });
 
+// 复用 @ew-color-picker/utils 的样式日志（图标、颜色、时间戳），不带品牌前缀；
+// dev 传 false，是否输出由 ewMessage 自己的 isDev() 控制
+const styledLogger = createConsoleLogger({ dev: false });
+const defaultLogHandler = (message, level) => styledLogger[level](message);
+let logHandler = defaultLogHandler;
+const log = (message, level) => {
+    logHandler(message, level);
+};
+const warn = (message) => log(message, "warn");
+
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
 const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
 const ANIMATION_FALLBACK_DURATION = 350;
@@ -145,25 +155,25 @@ const normalizeOptions = (option) => {
     }
     if (!isMessageType(result.type)) {
         {
-            console.warn(MESSAGE_TYPE_INVALID_WARNING);
+            warn(MESSAGE_TYPE_INVALID_WARNING);
         }
         result.type = ewMessageEnumType.info;
     }
     if (!isString(result.content) && !isNode(result.content)) {
         {
-            console.warn(MESSAGE_CONTENT_PARAM_WARNING);
+            warn(MESSAGE_CONTENT_PARAM_WARNING);
         }
         result.content = "";
     }
     if (!isValidNumber(result.duration) || result.duration < 0) {
         if (explicitDuration) {
-            console.warn(MESSAGE_DURATION_INVALID_WARNING);
+            warn(MESSAGE_DURATION_INVALID_WARNING);
         }
         result.duration = defaultMessageOption.duration;
     }
     if (!isArray(result.removeClassName)) {
         {
-            console.warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
+            warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
         }
         result.removeClassName = [];
     }
@@ -172,7 +182,7 @@ const normalizeOptions = (option) => {
     }
     if (!isArray(result.startClassName)) {
         {
-            console.warn(MESSAGE_STAERT_CLASSNAME_WARNING);
+            warn(MESSAGE_STAERT_CLASSNAME_WARNING);
         }
         result.startClassName = [];
     }
@@ -181,7 +191,7 @@ const normalizeOptions = (option) => {
     }
     if (!isMessagePosition(result.position)) {
         if (result.position !== undefined) {
-            console.warn(MESSAGE_POSITION_INVALID_WARNING);
+            warn(MESSAGE_POSITION_INVALID_WARNING);
         }
         result.position = defaultMessageOption.position;
     }
@@ -288,7 +298,7 @@ const checkContainer = (el) => {
         const container = $(el);
         if (!container) {
             {
-                console.warn(MESSAGE_CONTAINER_WARNING);
+                warn(MESSAGE_CONTAINER_WARNING);
             }
             return body;
         }
@@ -715,7 +725,7 @@ for (let key in typeMap) {
         if (isObject(option) &&
             hasOwn(option, 'type') &&
             isDev()) {
-            console.warn(MESSAGE_TYPE_WARNING);
+            warn(MESSAGE_TYPE_WARNING);
         }
         return new Message({ ...messageOption, type: key });
     };

@@ -5,6 +5,7 @@ import * as util from './utils/util';
 import { MESSAGE_TYPE_WARNING } from './const/warn';
 import { ewMessageOption } from './const/options';
 import { ewMessageEnumType } from './const/enum';
+import { warn } from './utils/logger';
 
 type ewMessageFunction = {
   (options?: ewMessageOption | string): Message;
@@ -31,7 +32,7 @@ for (let key in typeMap) {
       hasOwn(option, 'type') &&
       isDev()
     ) {
-      console.warn(MESSAGE_TYPE_WARNING);
+      warn(MESSAGE_TYPE_WARNING);
     }
     return new Message({ ...messageOption, type: key as ewMessageEnumType });
   };
