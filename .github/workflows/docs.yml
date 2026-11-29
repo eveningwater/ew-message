@@ -57,6 +57,9 @@ jobs:
           node scripts/build-docs.js
           cd docs && pnpm run build
 
+      - name: Copy demo and playground
+        run: node scripts/doc/move-demo.js
+
       - name: Deploy to gh-pages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
