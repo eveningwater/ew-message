@@ -44,11 +44,18 @@ import ewMessage from 'ew-message';
 import 'ew-message/style.css';
 ```
 
-也支持 CDN：
+也支持 CDN（UMD 产物已内联 `@ew-color-picker/utils`，单个文件即可使用，兼容历史用法）：
 
 ```html
 <link rel="stylesheet" href="https://www.unpkg.com/ew-message/dist/ew-message.min.css" />
 <script src="https://www.unpkg.com/ew-message/dist/ew-message.min.js"></script>
+```
+
+如果页面里已经引入过 `@ew-color-picker/utils`，可以改用精简版 `ew-message.external.min.js`（约 14.9kB，不再重复打包），需先加载其 UMD 脚本（全局变量 `Utils`）：
+
+```html
+<script src="https://www.unpkg.com/@ew-color-picker/utils/dist/utils.min.js"></script>
+<script src="https://www.unpkg.com/ew-message/dist/ew-message.external.min.js"></script>
 ```
 
 ### 基础用法

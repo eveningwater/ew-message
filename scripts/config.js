@@ -13,11 +13,15 @@ const banner =
 
 const resolve = (p) => path.resolve(__dirname, '../', p);
 
-// UMD 产物需要单文件可用，因此内联 @ew-color-picker/utils；
-// ESM/CJS 产物保持外部依赖，由使用方按 package.json 的 dependencies 安装
+// @ew-color-picker/utils 是 peer 依赖，ESM/CJS 保持外部引用，交给使用方的包管理器去重
 const EXTERNAL_DEPS = ['@ew-color-picker/utils'];
+// UMD 产物通过全局变量 Utils 访问该依赖（需先引入其 UMD 脚本）
+const GLOBAL_DEPS = {
+  '@ew-color-picker/utils': 'Utils',
+};
 
 const builds = {
+  // 主 UMD 产物保持单文件可用（内联 utils），兼容历史 CDN 用法
   'ewMessage-umd-dev': {
     entry: resolve('src/umd.ts'),
     dest: resolve('dist/ew-message.js'),
@@ -31,6 +35,16 @@ const builds = {
     format: 'umd',
     env: 'production',
     banner,
+  },
+  // 可选精简版 UMD：不内联 utils，需先引入 @ew-color-picker/utils 的 UMD 脚本
+  'ewMessage-umd-external': {
+    entry: resolve('src/umd.ts'),
+    dest: resolve('dist/ew-message.external.min.js'),
+    format: 'umd',
+    env: 'production',
+    banner,
+    external: EXTERNAL_DEPS,
+    globals: GLOBAL_DEPS,
   },
   'ewMessage-cjs-build': {
     entry: resolve('src/umd.ts'),
@@ -82,6 +96,7 @@ function genConfig(name) {
       format: opts.format,
       banner: opts.banner,
       name: opts.moduleName || 'ewMessage',
+      globals: opts.globals,
       exports: opts.format === 'esm' ? 'named' : 'default',
     },
   };

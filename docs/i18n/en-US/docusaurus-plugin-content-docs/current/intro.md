@@ -28,11 +28,18 @@ import ewMessage from 'ew-message';
 import 'ew-message/style.css';
 ```
 
-CDN is also supported:
+CDN is also supported (the UMD build bundles `@ew-color-picker/utils`, so a single file is enough, which keeps historical usage working):
 
 ```html
 <link rel="stylesheet" href="https://www.unpkg.com/ew-message/dist/ew-message.min.css" />
 <script src="https://www.unpkg.com/ew-message/dist/ew-message.min.js"></script>
+```
+
+If `@ew-color-picker/utils` is already loaded on the page, use the slim `ew-message.external.min.js` (no duplicate code) and load its UMD script first (global `Utils`):
+
+```html
+<script src="https://www.unpkg.com/@ew-color-picker/utils/dist/utils.min.js"></script>
+<script src="https://www.unpkg.com/ew-message/dist/ew-message.external.min.js"></script>
 ```
 
 ### Basic usage
