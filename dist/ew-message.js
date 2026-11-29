@@ -320,12 +320,12 @@
     const isObject$1 = (v) => isShallowObject(v);
     // 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
     // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
-    const isDev = () => !!true;
+    const isDev$1 = () => !!true;
 
     var util = /*#__PURE__*/Object.freeze({
         __proto__: null,
         isObject: isObject$1,
-        isDev: isDev,
+        isDev: isDev$1,
         $: $,
         $$: $$,
         addClass: addClass,
@@ -929,19 +929,18 @@
         }
     }
 
-    const isDevMode = () => !!true;
     const ewMessage = ((options = {}) => new Message(options));
     ewMessage.util = util;
     ewMessage.Message = Message;
     ewMessage.ewMessageEnumType = ewMessageEnumType;
     ewMessage.clearAll = (container) => Message.clearAll(container);
-    const { hasOwn, isObject, warn } = util;
+    const { hasOwn, isObject, isDev, warn } = util;
     for (let key in typeMap) {
         ewMessage[key] = (option) => {
             const messageOption = normalizeOptions(option);
             if (isObject(option) &&
                 hasOwn(option, 'type') &&
-                isDevMode()) {
+                isDev()) {
                 warn(MESSAGE_TYPE_WARNING);
             }
             return new Message({ ...messageOption, type: key });

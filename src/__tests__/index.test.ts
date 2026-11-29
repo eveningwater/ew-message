@@ -46,6 +46,8 @@ describe('ewMessage', () => {
         // @ts-ignore
         util.hasOwn.mockReturnValue(true);
         // @ts-ignore
+        util.isDev.mockReturnValue(true);
+        // @ts-ignore
         const warnSpy = jest.spyOn(util, 'warn');
         ewMessage.info(options);
         expect(warnSpy).toHaveBeenCalledWith(MESSAGE_TYPE_WARNING);

@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import ewMessage from 'ew-message';
-import { ewMessageEnumType } from 'ew-message/typings/const/enum';
+import ewMessage, { ewMessageEnumType } from 'ew-message';
 
 @Component({
   selector: 'app-root',

@@ -6,8 +6,6 @@ import { MESSAGE_TYPE_WARNING } from './const/warn';
 import { ewMessageOption } from './const/options';
 import { ewMessageEnumType } from './const/enum';
 
-const isDevMode = () => typeof __DEV__ !== 'undefined' && !!__DEV__;
-
 type ewMessageFunction = {
   (options?: ewMessageOption | string): Message;
   util: typeof util;
@@ -26,14 +24,14 @@ ewMessage.ewMessageEnumType = ewMessageEnumType;
 ewMessage.clearAll = (container?: string | HTMLElement) =>
   Message.clearAll(container);
 
-const { hasOwn, isObject, warn } = util;
+const { hasOwn, isObject, isDev, warn } = util;
 for (let key in typeMap) {
   ewMessage[key as ewMessageEnumType] = (option: ewMessageOption | string) => {
     const messageOption = normalizeOptions(option);
     if (
       isObject(option) &&
       hasOwn(option, 'type') &&
-      isDevMode()
+      isDev()
     ) {
       warn(MESSAGE_TYPE_WARNING);
     }

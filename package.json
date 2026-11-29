@@ -45,7 +45,9 @@
     },
     "./style.css": "./dist/ew-message.min.css",
     "./dist/*": "./dist/*",
-    "./typings/*": "./typings/*",
+    "./typings/*": {
+      "types": "./typings/*.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
