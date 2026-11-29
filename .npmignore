@@ -16,3 +16,8 @@ jest.config.ts
 contribute.md
 pnpm-workspace.yaml
 playground
+esa.jsonc
+global.d.ts
+.prettierrc
+.npmrc
+dist/*.map

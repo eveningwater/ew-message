@@ -1,0 +1,5 @@
+@use 'message';
+@use 'theme/theme-first' as theme;
+
+// 主题一，产物：dist/ew-message-tf.min.css
+@include message.styles(theme.$colors);

@@ -27,6 +27,10 @@
     "build:demo": "node ./scripts/doc/move-demo.js",
     "build:alldocs": "chmod +x ./scripts/doc/build-docs.sh && ./scripts/doc/build-docs.sh"
   },
+  "files": [
+    "dist",
+    "typings"
+  ],
   "main": "dist/ew-message.cjs.js",
   "module": "dist/ew-message.esm.min.js",
   "unpkg": "dist/ew-message.min.js",

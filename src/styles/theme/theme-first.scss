@@ -1,15 +1,17 @@
-$infoBorderColor: #B3E5FC;
-$infoBgColor: #E1F5FE;
-$infoColor: #2196F3;
-$successBorderColor: #C8E6C9;
-$successBgColor: #E8F5E9;
-$successColor: #4CAF50;
-$warningBorderColor: #FFECB3;
-$warningBgColor: #FFF8E1;
-$warningColor: #FFC107;
-$errorBorderColor: #FFCDD2;
-$errorBgColor: #FFEBEE;
-$errorColor: #F44336;
-$loadingBorderColor: #B2EBF2;
-$loadingBgColor: #E0F7FA;
-$loadingColor: #00BCD4;
+$colors: (
+  infoBorderColor: #b3e5fc,
+  infoBgColor: #e1f5fe,
+  infoColor: #2196f3,
+  successBorderColor: #c8e6c9,
+  successBgColor: #e8f5e9,
+  successColor: #4caf50,
+  warningBorderColor: #ffecb3,
+  warningBgColor: #fff8e1,
+  warningColor: #ffc107,
+  errorBorderColor: #ffcdd2,
+  errorBgColor: #ffebee,
+  errorColor: #f44336,
+  loadingBorderColor: #b2ebf2,
+  loadingBgColor: #e0f7fa,
+  loadingColor: #00bcd4
+);

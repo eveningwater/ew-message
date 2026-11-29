@@ -1,0 +1,161 @@
+@use 'sass:map';
+@use 'variable' as v;
+@use 'animation';
+
+$vp: '--#{v.$prefix}message-';
+
+@mixin styles($colors) {
+  .#{v.$prefix}message {
+    #{$vp}min-width: 300px;
+    #{$vp}padding: 10px 15px;
+    #{$vp}radius: 4px;
+    #{$vp}font-size: 14px;
+    #{$vp}z-index: 1000;
+    #{$vp}offset: 25px;
+    #{$vp}horizontal-offset: 25px;
+    #{$vp}icon-size: 1em;
+    #{$vp}bg: #{map.get($colors, infoBgColor)};
+    #{$vp}border-color: #{map.get($colors, infoBorderColor)};
+    #{$vp}color: #{map.get($colors, infoColor)};
+
+    position: fixed;
+    z-index: var(#{$vp}z-index);
+    min-width: var(#{$vp}min-width);
+    padding: var(#{$vp}padding);
+    border: 1px solid var(#{$vp}border-color);
+    border-radius: var(#{$vp}radius);
+    background-color: var(#{$vp}bg);
+    color: var(#{$vp}color);
+    font-size: var(#{$vp}font-size);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    box-sizing: border-box;
+    margin: 0;
+    transition: transform 0.4s, opacity 0.4s;
+
+    &-icon {
+      width: var(#{$vp}icon-size);
+      height: var(#{$vp}icon-size);
+      margin-right: 5px;
+      flex-shrink: 0;
+      fill: currentColor;
+      color: inherit;
+    }
+
+    p {
+      padding: 0 15px 0 0;
+      line-height: 1;
+      font-size: inherit;
+      color: inherit;
+      margin: 0;
+    }
+
+    &-close {
+      position: absolute;
+      top: 50%;
+      right: 5px;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: inherit;
+      font-size: 20px;
+      font-style: normal;
+      line-height: 1;
+      padding: 0;
+      border: 0;
+      background: none;
+      &:hover,
+      &:active {
+        color: inherit;
+      }
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+      &-icon {
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+      }
+    }
+
+    &-center {
+      justify-content: center;
+    }
+
+    &-loading {
+      #{$vp}bg: #{map.get($colors, loadingBgColor)};
+      #{$vp}border-color: #{map.get($colors, loadingBorderColor)};
+      #{$vp}color: #{map.get($colors, loadingColor)};
+      &-icon {
+        animation: #{v.$prefix}message-loading 1s infinite linear;
+      }
+    }
+
+    &-success {
+      #{$vp}bg: #{map.get($colors, successBgColor)};
+      #{$vp}border-color: #{map.get($colors, successBorderColor)};
+      #{$vp}color: #{map.get($colors, successColor)};
+    }
+
+    &-warning {
+      #{$vp}bg: #{map.get($colors, warningBgColor)};
+      #{$vp}border-color: #{map.get($colors, warningBorderColor)};
+      #{$vp}color: #{map.get($colors, warningColor)};
+    }
+
+    &-error {
+      #{$vp}bg: #{map.get($colors, errorBgColor)};
+      #{$vp}border-color: #{map.get($colors, errorBorderColor)};
+      #{$vp}color: #{map.get($colors, errorColor)};
+    }
+  }
+
+  .#{v.$prefix}message-top,
+  .#{v.$prefix}message-bottom {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .#{v.$prefix}message-top {
+    top: var(#{$vp}offset);
+    bottom: auto;
+  }
+
+  .#{v.$prefix}message-bottom {
+    bottom: var(#{$vp}offset);
+    top: auto;
+  }
+
+  .#{v.$prefix}message-top-left,
+  .#{v.$prefix}message-bottom-left {
+    left: var(#{$vp}horizontal-offset);
+    right: auto;
+    transform: none;
+  }
+
+  .#{v.$prefix}message-top-right,
+  .#{v.$prefix}message-bottom-right {
+    right: var(#{$vp}horizontal-offset);
+    left: auto;
+    transform: none;
+  }
+
+  .#{v.$prefix}message-top-left,
+  .#{v.$prefix}message-top-right {
+    top: var(#{$vp}offset);
+    bottom: auto;
+  }
+
+  .#{v.$prefix}message-bottom-left,
+  .#{v.$prefix}message-bottom-right {
+    bottom: var(#{$vp}offset);
+    top: auto;
+  }
+
+  @keyframes #{v.$prefix}message-loading {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}
