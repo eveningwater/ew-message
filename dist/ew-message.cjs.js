@@ -1,9 +1,11 @@
 /*!
- * ewMeassage.js v0.1.9
+ * ewMeassage.js v0.1.10
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
 'use strict';
+
+var utils = require('@ew-color-picker/utils');
 
 var ewMessageEnumType;
 (function (ewMessageEnumType) {
@@ -87,101 +89,53 @@ const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not avail
 
 const warn$1 = (...v) => console.warn(...v);
 
-const isString = (v) => typeof v === "string";
-const isNumber = (v) => typeof v === "number" && !Number.isNaN(v);
-const isObject$1 = (v) => typeof v === "object" && !!v;
-const isArray = (v) => Array.isArray(v);
-const isFunction = (value) => typeof value === "function";
+// 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
+const isObject$1 = (v) => utils.isShallowObject(v);
+// 包内 isDev 在构建期就把 false 折叠成了固定值（esm 恒 true、min 恒 false），
+// 这里保留运行时读取，跟随 ewMessage 自身的构建替换
 const isDev = () => !!false;
-const isNodeContent = (v) => typeof Node !== "undefined" && v instanceof Node;
-const isDom = (el) => {
-    if (typeof window === "undefined") {
-        return false;
-    }
-    return el instanceof HTMLElement ||
-        el instanceof HTMLCollection ||
-        el instanceof NodeList ||
-        (typeof el === 'object' && el !== null &&
-            'nodeType' in el && el.nodeType === 1);
-};
-const toArray = (v) => Array.from(v);
-const hasOwn$1 = (v, prop) => Object.prototype.hasOwnProperty.call(v, prop);
-const $$ = (v, el = document) => el.querySelectorAll(v);
-const $ = (v, el = document) => el.querySelector(v);
-const create = (v) => document.createElement(v);
-const createElement = (temp) => document
-    .createRange()
-    .createContextualFragment(temp);
-const wrapperArrayValue = (v) => (Array.isArray(v) ? v : [v]);
-const addClass = (v, el) => el.classList.add(...wrapperArrayValue(v));
-const hasClass = (v, el) => el.classList.contains(v);
-const removeClass = (v, el) => el.classList.remove(...wrapperArrayValue(v));
-const on = (element, type, handler, useCapture = false) => {
-    if (element && type && handler) {
-        element.addEventListener(type, handler, useCapture);
-    }
-};
-const off = (element, type, handler, useCapture = false) => {
-    if (element && type && handler) {
-        element.removeEventListener(type, handler, useCapture);
-    }
-};
-const isRemoveNode = (item) => isDom(item) &&
-    isDom(item.parentElement) &&
-    isFunction(item.parentElement.removeChild);
-const removeNode = (item) => {
-    if (!item) {
-        return;
-    }
-    if (isRemoveNode(item)) {
-        item.parentElement?.removeChild(item);
-    }
-    else {
-        item.remove();
-    }
-};
 
 var util = /*#__PURE__*/Object.freeze({
     __proto__: null,
-    isString: isString,
-    isNumber: isNumber,
     isObject: isObject$1,
-    isArray: isArray,
-    isFunction: isFunction,
     isDev: isDev,
-    isNodeContent: isNodeContent,
-    isDom: isDom,
-    toArray: toArray,
-    hasOwn: hasOwn$1,
-    $$: $$,
-    $: $,
-    create: create,
-    createElement: createElement,
-    wrapperArrayValue: wrapperArrayValue,
-    addClass: addClass,
-    hasClass: hasClass,
-    removeClass: removeClass,
-    on: on,
-    off: off,
-    isRemoveNode: isRemoveNode,
-    removeNode: removeNode,
+    $: utils.$,
+    $$: utils.$$,
+    addClass: utils.addClass,
+    create: utils.create,
+    createElement: utils.createByTemplate,
+    hasClass: utils.hasClass,
+    hasOwn: utils.hasOwn,
+    isArray: utils.isArray,
+    isDom: utils.isDom,
+    isFunction: utils.isFunction,
+    isNodeContent: utils.isNode,
+    isRemoveNode: utils.isRemoveNode,
+    isString: utils.isString,
+    isNumber: utils.isValidNumber,
+    off: utils.off,
+    on: utils.on,
+    removeClass: utils.removeClass,
+    removeNode: utils.removeElement,
+    toArray: utils.toArray,
+    wrapperArrayValue: utils.wrapperArrayValue,
     warn: warn$1
 });
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
 const NUMBER_REGEXP = /^-?(?:\d+|\d*\.\d+)$/;
 const ANIMATION_FALLBACK_DURATION = 350;
-const isMessageType = (type) => isString(type) && messageTypeList.includes(type);
-const isMessagePosition = (position) => isString(position) && messagePositionList.includes(position);
+const isMessageType = (type) => utils.isString(type) && messageTypeList.includes(type);
+const isMessagePosition = (position) => utils.isString(position) && messagePositionList.includes(position);
 const normalizeOptions = (option) => {
     const optionObject = isObject$1(option) ? option : {};
-    hasOwn$1(optionObject, "duration");
+    utils.hasOwn(optionObject, "duration");
     const result = {
         ...defaultMessageOption,
         removeClassName: [...defaultMessageOption.removeClassName],
         startClassName: [...defaultMessageOption.startClassName]
     };
-    if (isString(option)) {
+    if (utils.isString(option)) {
         result.content = option;
     }
     else if (isObject$1(option)) {
@@ -190,30 +144,30 @@ const normalizeOptions = (option) => {
     if (!isMessageType(result.type)) {
         result.type = ewMessageEnumType.info;
     }
-    if (!isString(result.content) && !isNodeContent(result.content)) {
+    if (!utils.isString(result.content) && !utils.isNode(result.content)) {
         result.content = "";
     }
-    if (!isNumber(result.duration) || result.duration < 0) {
+    if (!utils.isValidNumber(result.duration) || result.duration < 0) {
         result.duration = defaultMessageOption.duration;
     }
-    if (!isArray(result.removeClassName)) {
+    if (!utils.isArray(result.removeClassName)) {
         result.removeClassName = [];
     }
     else {
-        result.removeClassName = result.removeClassName.filter(isString);
+        result.removeClassName = result.removeClassName.filter(utils.isString);
     }
-    if (!isArray(result.startClassName)) {
+    if (!utils.isArray(result.startClassName)) {
         result.startClassName = [];
     }
     else {
-        result.startClassName = result.startClassName.filter(isString);
+        result.startClassName = result.startClassName.filter(utils.isString);
     }
     if (!isMessagePosition(result.position)) {
         result.position = defaultMessageOption.position;
     }
-    result.offset = getOffsetTop(hasOwn$1(optionObject, "offset")
+    result.offset = getOffsetTop(utils.hasOwn(optionObject, "offset")
         ? optionObject.offset
-        : hasOwn$1(optionObject, "top")
+        : utils.hasOwn(optionObject, "top")
             ? optionObject.top
             : result.offset);
     result.center = !!result.center;
@@ -222,32 +176,32 @@ const normalizeOptions = (option) => {
     result.showTypeIcon = !!result.showTypeIcon;
     result.clickToClose = !!result.clickToClose;
     result.pauseOnHover = !!result.pauseOnHover;
-    result.gap = isNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
+    result.gap = utils.isValidNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
     result.maxCount =
-        isNumber(result.maxCount) && result.maxCount >= 0
+        utils.isValidNumber(result.maxCount) && result.maxCount >= 0
             ? Math.floor(result.maxCount)
             : defaultMessageOption.maxCount;
-    result.zIndex = isNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
+    result.zIndex = utils.isValidNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
     result.maxDuration =
-        isNumber(result.maxDuration) && result.maxDuration > 0
+        utils.isValidNumber(result.maxDuration) && result.maxDuration > 0
             ? result.maxDuration
             : defaultMessageOption.maxDuration;
     result.prefix =
-        isString(result.prefix) && result.prefix.trim()
+        utils.isString(result.prefix) && result.prefix.trim()
             ? result.prefix.trim()
             : defaultMessageOption.prefix;
     if (!result.prefix.endsWith("-")) {
         result.prefix += "-";
     }
-    result.onShow = isFunction(result.onShow) ? result.onShow : undefined;
-    result.onClose = isFunction(result.onClose) ? result.onClose : undefined;
+    result.onShow = utils.isFunction(result.onShow) ? result.onShow : undefined;
+    result.onClose = utils.isFunction(result.onClose) ? result.onClose : undefined;
     return result;
 };
 const getOffsetTop = (top) => {
-    if (isNumber(top)) {
+    if (utils.isValidNumber(top)) {
         return `${top}px`;
     }
-    if (isString(top)) {
+    if (utils.isString(top)) {
         const value = top.trim();
         if (!value) {
             return `${baseTopUnit}px`;
@@ -279,7 +233,7 @@ const handleAnimationNode = (el, classNameList, stylePrefix, existClassNames, ca
         callback?.(finalClassNames);
         return;
     }
-    finalClassNames.forEach((className) => addClass(className, el));
+    finalClassNames.forEach((className) => utils.addClass(el, className));
     let finished = false;
     let timer = null;
     const finish = () => {
@@ -295,7 +249,7 @@ const handleAnimationNode = (el, classNameList, stylePrefix, existClassNames, ca
         callback?.(finalClassNames);
     };
     const animationEndHandler = () => finish();
-    on(el, "animationend", animationEndHandler);
+    utils.on(el, "animationend", animationEndHandler);
     // 兜底：宿主主题覆盖或移除动画时，避免节点永远无法移除
     timer = setTimeout(finish, ANIMATION_FALLBACK_DURATION);
 };
@@ -306,12 +260,12 @@ const getDocumentBody = () => {
     return document.body;
 };
 const checkContainer = (el) => {
-    if (isDom(el)) {
+    if (utils.isDom(el)) {
         return el;
     }
     const body = getDocumentBody();
-    if (isString(el)) {
-        const container = $(el);
+    if (utils.isString(el)) {
+        const container = utils.$(el);
         if (!container) {
             return body;
         }
@@ -399,7 +353,7 @@ class Message {
         return this;
     }
     createMessage() {
-        const element = create("div");
+        const element = utils.create("div");
         this.el = element;
         this.paint(element);
         return {
@@ -408,7 +362,7 @@ class Message {
         };
     }
     setTop(nodeList) {
-        const nodes = toArray(nodeList);
+        const nodes = utils.toArray(nodeList);
         if (nodes.length === 0) {
             return;
         }
@@ -438,7 +392,7 @@ class Message {
         const { startClassName, prefix } = this.options;
         if (startClassName.length > 0) {
             handleAnimationNode(el, startClassName, prefix, [...utilAnimationAddClassNames], (res) => {
-                res.forEach((className) => removeClass(className, el));
+                res.forEach((className) => utils.removeClass(el, className));
             });
         }
         container.appendChild(el);
@@ -479,7 +433,7 @@ class Message {
         this.applyBaseAttributes(el);
         const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
         if (showTypeIcon) {
-            el.appendChild(createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
+            el.appendChild(utils.createByTemplate(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
         }
         el.appendChild(this.createContent());
         if (showClose) {
@@ -489,24 +443,24 @@ class Message {
     }
     applyBaseAttributes(el) {
         const { prefix, type, center, position, zIndex } = this.options;
-        addClass([`${prefix}message`, `${prefix}message-${type}`], el);
+        utils.addClass(el, [`${prefix}message`, `${prefix}message-${type}`]);
         if (center) {
-            addClass(`${prefix}message-center`, el);
+            utils.addClass(el, `${prefix}message-center`);
         }
-        addClass(`${prefix}message-${position}`, el);
+        utils.addClass(el, `${prefix}message-${position}`);
         el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
         el.setAttribute("role", type === "error" ? "alert" : "status");
         el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
         el.setAttribute("aria-atomic", "true");
     }
     createContent() {
-        const p = create("p");
+        const p = utils.create("p");
         const { content, html } = this.options;
-        if (isNodeContent(content)) {
+        if (utils.isNode(content)) {
             p.appendChild(content);
         }
         else if (html) {
-            p.appendChild(createElement(content));
+            p.appendChild(utils.createByTemplate(content));
         }
         else {
             p.textContent = content;
@@ -515,13 +469,13 @@ class Message {
     }
     createCloseButton(el) {
         const { prefix, closeIcon: customCloseIcon } = this.options;
-        const closeBtn = create("i");
+        const closeBtn = utils.create("i");
         this.closeBtnEl = closeBtn;
-        addClass(`${prefix}message-close`, closeBtn);
+        utils.addClass(closeBtn, `${prefix}message-close`);
         closeBtn.setAttribute("role", "button");
         closeBtn.setAttribute("tabindex", "0");
         closeBtn.setAttribute("aria-label", "Close");
-        closeBtn.appendChild(createElement(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
+        closeBtn.appendChild(utils.createByTemplate(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
         this.closeHandler = (event) => {
             event?.stopPropagation();
             this.close([el], 0, false, "manual");
@@ -535,38 +489,38 @@ class Message {
                 this.close([el], 0, false, "manual");
             }
         };
-        on(closeBtn, "click", this.closeHandler);
-        on(closeBtn, "keydown", this.keydownHandler);
+        utils.on(closeBtn, "click", this.closeHandler);
+        utils.on(closeBtn, "keydown", this.keydownHandler);
         el.appendChild(closeBtn);
     }
     bindInteractions(el) {
         const { clickToClose, pauseOnHover } = this.options;
         if (clickToClose) {
             this.clickHandler = () => this.close([el], 0, false, "manual");
-            on(el, "click", this.clickHandler);
+            utils.on(el, "click", this.clickHandler);
         }
         if (pauseOnHover) {
             this.mouseEnterHandler = () => this.pauseTimer();
             this.mouseLeaveHandler = () => this.resumeTimer();
-            on(el, "mouseenter", this.mouseEnterHandler);
-            on(el, "mouseleave", this.mouseLeaveHandler);
+            utils.on(el, "mouseenter", this.mouseEnterHandler);
+            utils.on(el, "mouseleave", this.mouseLeaveHandler);
         }
     }
     unbindInteractions() {
         if (this.closeBtnEl && this.closeHandler) {
-            off(this.closeBtnEl, "click", this.closeHandler);
+            utils.off(this.closeBtnEl, "click", this.closeHandler);
         }
         if (this.closeBtnEl && this.keydownHandler) {
-            off(this.closeBtnEl, "keydown", this.keydownHandler);
+            utils.off(this.closeBtnEl, "keydown", this.keydownHandler);
         }
         if (this.el && this.clickHandler) {
-            off(this.el, "click", this.clickHandler);
+            utils.off(this.el, "click", this.clickHandler);
         }
         if (this.el && this.mouseEnterHandler) {
-            off(this.el, "mouseenter", this.mouseEnterHandler);
+            utils.off(this.el, "mouseenter", this.mouseEnterHandler);
         }
         if (this.el && this.mouseLeaveHandler) {
-            off(this.el, "mouseleave", this.mouseLeaveHandler);
+            utils.off(this.el, "mouseleave", this.mouseLeaveHandler);
         }
         this.closeHandler = null;
         this.keydownHandler = null;
@@ -619,7 +573,7 @@ class Message {
     removeMessage(el, animate, reason) {
         const finish = () => {
             this.unbindInteractions();
-            removeNode(el);
+            utils.removeElement(el);
             if (this.el === el) {
                 this.el = null;
                 this.closeBtnEl = null;
@@ -666,7 +620,7 @@ class Message {
         this.options.onClose?.(info);
     }
     updateInstances() {
-        this.instances = $$(`.${this.options.prefix}message`, this.container);
+        this.instances = utils.$$(`.${this.options.prefix}message`, this.container);
         if (this.instances.length > 0) {
             this.setTop(this.instances);
         }

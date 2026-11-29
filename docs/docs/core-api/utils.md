@@ -11,7 +11,7 @@ const util = ewMessage.util;
 // 以下的util均指这里
 ```
 
-以下是部分工具函数描述，具体以代码为准。
+以下是部分工具函数描述，具体以代码为准。这些函数均由 `@ew-color-picker/utils` 提供，个别函数为兼容历史用法做了参数适配。
 
 ## isFunction
 
@@ -129,16 +129,16 @@ console.log(fragment); // DocumentFragment，可通过 appendChild 挂载
 
 ```ts
 const div = util.create('div');
-util.addClass('box', div);
+util.addClass(div, 'box');
 ```
 
 ## hasClass
 
-该工具函数用于判断元素是否包含某个类名，参数依次为类名、元素，如:
+该工具函数用于判断元素是否包含某个类名，参数依次为元素、类名，如:
 
 ```ts
 const app = util.$('#app');
-util.hasClass('app', app); // true 或 false
+util.hasClass(app, 'app'); // true 或 false
 ```
 
 ## removeNode
@@ -152,11 +152,11 @@ util.removeNode(app);
 
 ## addClass(0.0.9 新增)
 
-该工具函数用于给 dom 元素添加类名，第一个参数支持字符串或字符串数组，第二个参数是元素，如:
+该工具函数用于给 dom 元素添加类名，第一个参数是元素，第二个参数支持字符串或字符串数组，如:
 
 ```ts
-util.addClass('app', util.$('#app'));
-util.addClass(['app', 'active'], util.$('#app'));
+util.addClass(util.$('#app'), 'app');
+util.addClass(util.$('#app'), ['app', 'active']);
 // 给 id 为 app 的元素添加 app 与 active 类名
 ```
 
@@ -165,8 +165,8 @@ util.addClass(['app', 'active'], util.$('#app'));
 该工具函数用于给 dom 元素移除类名，参数同 addClass，如:
 
 ```ts
-util.removeClass('app', util.$('#app'));
-util.removeClass(['app', 'active'], util.$('#app'));
+util.removeClass(util.$('#app'), 'app');
+util.removeClass(util.$('#app'), ['app', 'active']);
 // 移除 id 为 app 元素上的 app 与 active 类名
 ```
 

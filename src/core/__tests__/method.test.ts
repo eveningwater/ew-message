@@ -132,9 +132,9 @@ describe('handleAnimationNode', () => {
     test('adds prefixed classes for built-in animation names', () => {
         handleAnimationNode(mockElement, ['fade', 'slide'], 'custom-', ['fade', 'other'], callback);
 
-        expect(hasClass('custom-message-fade', mockElement)).toBe(true);
-        expect(hasClass('custom-message-slide', mockElement)).toBe(false);
-        expect(hasClass('slide', mockElement)).toBe(true);
+        expect(hasClass(mockElement, 'custom-message-fade')).toBe(true);
+        expect(hasClass(mockElement, 'custom-message-slide')).toBe(false);
+        expect(hasClass(mockElement, 'slide')).toBe(true);
     });
 
     test('calls callback on animationend', () => {

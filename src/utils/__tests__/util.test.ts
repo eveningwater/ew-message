@@ -69,20 +69,20 @@ describe('utils', () => {
     });
 
     test('should add a class to the element', () => {
-      addClass('test-class', element);
+      addClass(element, 'test-class');
       expect(element.classList.contains('test-class')).toBe(true);
     });
 
     test('should add multiple classes', () => {
-      addClass('class-one', element);
-      addClass('class-two', element);
+      addClass(element, 'class-one');
+      addClass(element, 'class-two');
       expect(element.classList.contains('class-one')).toBe(true);
       expect(element.classList.contains('class-two')).toBe(true);
     });
 
     test('should not add the same class twice', () => {
-      addClass('duplicate-class', element);
-      addClass('duplicate-class', element);
+      addClass(element, 'duplicate-class');
+      addClass(element, 'duplicate-class');
       expect(element.classList.length).toBe(1);
     });
   });
@@ -94,15 +94,15 @@ describe('utils', () => {
 
     beforeEach(() => {
       element = document.createElement('div');
-      addClass(TEST_CLASS, element);
+      addClass(element, TEST_CLASS);
     });
 
     test('have `test-class` on the element ', () => {
-      expect(hasClass(TEST_CLASS, element)).toBe(true);
+      expect(hasClass(element, TEST_CLASS)).toBe(true);
     });
 
     test("haven't `test-class1` on the element ", () => {
-      expect(hasClass(TEST_CLASS1, element)).toBe(false);
+      expect(hasClass(element, TEST_CLASS1)).toBe(false);
     });
   });
   describe('removeClass', () => {
@@ -112,14 +112,14 @@ describe('utils', () => {
 
     beforeEach(() => {
       element = document.createElement('div');
-      addClass(TEST_CLASS, element);
-      addClass(TEST_CLASS1, element);
+      addClass(element, TEST_CLASS);
+      addClass(element, TEST_CLASS1);
     });
 
     test('remove a class on the element', () => {
-      removeClass(TEST_CLASS, element);
+      removeClass(element, TEST_CLASS);
 
-      expect(hasClass(TEST_CLASS, element)).toBe(false);
+      expect(hasClass(element, TEST_CLASS)).toBe(false);
     });
   });
 
@@ -157,12 +157,12 @@ describe('utils', () => {
 
     test('should support useCapture parameter', () => {
       const addEventListenerSpy = jest.spyOn(element, 'addEventListener');
-      on(element, 'click', mockHandler, true);
-      expect(addEventListenerSpy).toHaveBeenCalledWith(
-        'click',
-        mockHandler,
-        true
-      );
+      on(element, 'click', mockHandler, { capture: true });
+      expect(addEventListenerSpy).toHaveBeenCalled();
+      const options = addEventListenerSpy.mock.calls[0][2];
+      const capture =
+        typeof options === 'boolean' ? options : options?.capture;
+      expect(capture).toBe(true);
       addEventListenerSpy.mockRestore();
     });
   });

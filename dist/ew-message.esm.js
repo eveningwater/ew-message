@@ -1,8 +1,10 @@
 /*!
- * ewMeassage.js v0.1.9
+ * ewMeassage.js v0.1.10
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
+import { isShallowObject, $, $$, addClass, create, createByTemplate, hasClass, hasOwn as hasOwn$1, isArray, isDom, isFunction, isNode, isRemoveNode, isString, isValidNumber, off, on, removeClass, removeElement, toArray, wrapperArrayValue } from '@ew-color-picker/utils';
+
 var ewMessageEnumType;
 (function (ewMessageEnumType) {
     ewMessageEnumType["success"] = "success";
@@ -92,84 +94,36 @@ const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not avail
 
 const warn$1 = (...v) => console.warn(...v);
 
-const isString = (v) => typeof v === "string";
-const isNumber = (v) => typeof v === "number" && !Number.isNaN(v);
-const isObject$1 = (v) => typeof v === "object" && !!v;
-const isArray = (v) => Array.isArray(v);
-const isFunction = (value) => typeof value === "function";
+// 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
+const isObject$1 = (v) => isShallowObject(v);
+// 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
+// 这里保留运行时读取，跟随 ewMessage 自身的构建替换
 const isDev = () => !!true;
-const isNodeContent = (v) => typeof Node !== "undefined" && v instanceof Node;
-const isDom = (el) => {
-    if (typeof window === "undefined") {
-        return false;
-    }
-    return el instanceof HTMLElement ||
-        el instanceof HTMLCollection ||
-        el instanceof NodeList ||
-        (typeof el === 'object' && el !== null &&
-            'nodeType' in el && el.nodeType === 1);
-};
-const toArray = (v) => Array.from(v);
-const hasOwn$1 = (v, prop) => Object.prototype.hasOwnProperty.call(v, prop);
-const $$ = (v, el = document) => el.querySelectorAll(v);
-const $ = (v, el = document) => el.querySelector(v);
-const create = (v) => document.createElement(v);
-const createElement = (temp) => document
-    .createRange()
-    .createContextualFragment(temp);
-const wrapperArrayValue = (v) => (Array.isArray(v) ? v : [v]);
-const addClass = (v, el) => el.classList.add(...wrapperArrayValue(v));
-const hasClass = (v, el) => el.classList.contains(v);
-const removeClass = (v, el) => el.classList.remove(...wrapperArrayValue(v));
-const on = (element, type, handler, useCapture = false) => {
-    if (element && type && handler) {
-        element.addEventListener(type, handler, useCapture);
-    }
-};
-const off = (element, type, handler, useCapture = false) => {
-    if (element && type && handler) {
-        element.removeEventListener(type, handler, useCapture);
-    }
-};
-const isRemoveNode = (item) => isDom(item) &&
-    isDom(item.parentElement) &&
-    isFunction(item.parentElement.removeChild);
-const removeNode = (item) => {
-    if (!item) {
-        return;
-    }
-    if (isRemoveNode(item)) {
-        item.parentElement?.removeChild(item);
-    }
-    else {
-        item.remove();
-    }
-};
 
 var util = /*#__PURE__*/Object.freeze({
     __proto__: null,
-    isString: isString,
-    isNumber: isNumber,
     isObject: isObject$1,
-    isArray: isArray,
-    isFunction: isFunction,
     isDev: isDev,
-    isNodeContent: isNodeContent,
-    isDom: isDom,
-    toArray: toArray,
-    hasOwn: hasOwn$1,
-    $$: $$,
     $: $,
-    create: create,
-    createElement: createElement,
-    wrapperArrayValue: wrapperArrayValue,
+    $$: $$,
     addClass: addClass,
+    create: create,
+    createElement: createByTemplate,
     hasClass: hasClass,
-    removeClass: removeClass,
-    on: on,
-    off: off,
+    hasOwn: hasOwn$1,
+    isArray: isArray,
+    isDom: isDom,
+    isFunction: isFunction,
+    isNodeContent: isNode,
     isRemoveNode: isRemoveNode,
-    removeNode: removeNode,
+    isString: isString,
+    isNumber: isValidNumber,
+    off: off,
+    on: on,
+    removeClass: removeClass,
+    removeNode: removeElement,
+    toArray: toArray,
+    wrapperArrayValue: wrapperArrayValue,
     warn: warn$1
 });
 
@@ -198,13 +152,13 @@ const normalizeOptions = (option) => {
         }
         result.type = ewMessageEnumType.info;
     }
-    if (!isString(result.content) && !isNodeContent(result.content)) {
+    if (!isString(result.content) && !isNode(result.content)) {
         {
             warn$1(MESSAGE_CONTENT_PARAM_WARNING);
         }
         result.content = "";
     }
-    if (!isNumber(result.duration) || result.duration < 0) {
+    if (!isValidNumber(result.duration) || result.duration < 0) {
         if (explicitDuration) {
             warn$1(MESSAGE_DURATION_INVALID_WARNING);
         }
@@ -245,14 +199,14 @@ const normalizeOptions = (option) => {
     result.showTypeIcon = !!result.showTypeIcon;
     result.clickToClose = !!result.clickToClose;
     result.pauseOnHover = !!result.pauseOnHover;
-    result.gap = isNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
+    result.gap = isValidNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
     result.maxCount =
-        isNumber(result.maxCount) && result.maxCount >= 0
+        isValidNumber(result.maxCount) && result.maxCount >= 0
             ? Math.floor(result.maxCount)
             : defaultMessageOption.maxCount;
-    result.zIndex = isNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
+    result.zIndex = isValidNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
     result.maxDuration =
-        isNumber(result.maxDuration) && result.maxDuration > 0
+        isValidNumber(result.maxDuration) && result.maxDuration > 0
             ? result.maxDuration
             : defaultMessageOption.maxDuration;
     result.prefix =
@@ -267,7 +221,7 @@ const normalizeOptions = (option) => {
     return result;
 };
 const getOffsetTop = (top) => {
-    if (isNumber(top)) {
+    if (isValidNumber(top)) {
         return `${top}px`;
     }
     if (isString(top)) {
@@ -302,7 +256,7 @@ const handleAnimationNode = (el, classNameList, stylePrefix, existClassNames, ca
         callback?.(finalClassNames);
         return;
     }
-    finalClassNames.forEach((className) => addClass(className, el));
+    finalClassNames.forEach((className) => addClass(el, className));
     let finished = false;
     let timer = null;
     const finish = () => {
@@ -464,7 +418,7 @@ class Message {
         const { startClassName, prefix } = this.options;
         if (startClassName.length > 0) {
             handleAnimationNode(el, startClassName, prefix, [...utilAnimationAddClassNames], (res) => {
-                res.forEach((className) => removeClass(className, el));
+                res.forEach((className) => removeClass(el, className));
             });
         }
         container.appendChild(el);
@@ -505,7 +459,7 @@ class Message {
         this.applyBaseAttributes(el);
         const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
         if (showTypeIcon) {
-            el.appendChild(createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
+            el.appendChild(createByTemplate(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
         }
         el.appendChild(this.createContent());
         if (showClose) {
@@ -515,11 +469,11 @@ class Message {
     }
     applyBaseAttributes(el) {
         const { prefix, type, center, position, zIndex } = this.options;
-        addClass([`${prefix}message`, `${prefix}message-${type}`], el);
+        addClass(el, [`${prefix}message`, `${prefix}message-${type}`]);
         if (center) {
-            addClass(`${prefix}message-center`, el);
+            addClass(el, `${prefix}message-center`);
         }
-        addClass(`${prefix}message-${position}`, el);
+        addClass(el, `${prefix}message-${position}`);
         el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
         el.setAttribute("role", type === "error" ? "alert" : "status");
         el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
@@ -528,11 +482,11 @@ class Message {
     createContent() {
         const p = create("p");
         const { content, html } = this.options;
-        if (isNodeContent(content)) {
+        if (isNode(content)) {
             p.appendChild(content);
         }
         else if (html) {
-            p.appendChild(createElement(content));
+            p.appendChild(createByTemplate(content));
         }
         else {
             p.textContent = content;
@@ -543,11 +497,11 @@ class Message {
         const { prefix, closeIcon: customCloseIcon } = this.options;
         const closeBtn = create("i");
         this.closeBtnEl = closeBtn;
-        addClass(`${prefix}message-close`, closeBtn);
+        addClass(closeBtn, `${prefix}message-close`);
         closeBtn.setAttribute("role", "button");
         closeBtn.setAttribute("tabindex", "0");
         closeBtn.setAttribute("aria-label", "Close");
-        closeBtn.appendChild(createElement(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
+        closeBtn.appendChild(createByTemplate(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
         this.closeHandler = (event) => {
             event?.stopPropagation();
             this.close([el], 0, false, "manual");
@@ -645,7 +599,7 @@ class Message {
     removeMessage(el, animate, reason) {
         const finish = () => {
             this.unbindInteractions();
-            removeNode(el);
+            removeElement(el);
             if (this.el === el) {
                 this.el = null;
                 this.closeBtnEl = null;

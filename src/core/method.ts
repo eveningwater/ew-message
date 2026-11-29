@@ -186,7 +186,7 @@ export const handleAnimationNode = (
     return;
   }
 
-  finalClassNames.forEach((className) => addClass(className, el));
+  finalClassNames.forEach((className) => addClass(el, className));
 
   let finished = false;
   let timer: ReturnType<typeof setTimeout> | null = null;

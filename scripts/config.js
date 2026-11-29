@@ -3,7 +3,7 @@ const path = require('path');
 const alias = require('@rollup/plugin-alias');
 const replace = require('@rollup/plugin-replace');
 const node = require('rollup-plugin-node-resolve');
-const ts = require('rollup-plugin-typescript');
+const ts = require('@rollup/plugin-typescript');
 const banner =
   '/*!\n' +
   ` * ewMeassage.js v${version.version}\n` +
@@ -12,6 +12,10 @@ const banner =
   ' */';
 
 const resolve = (p) => path.resolve(__dirname, '../', p);
+
+// UMD 产物需要单文件可用，因此内联 @ew-color-picker/utils；
+// ESM/CJS 产物保持外部依赖，由使用方按 package.json 的 dependencies 安装
+const EXTERNAL_DEPS = ['@ew-color-picker/utils'];
 
 const builds = {
   'ewMessage-umd-dev': {
@@ -34,6 +38,7 @@ const builds = {
     format: 'cjs',
     env: 'production',
     banner,
+    external: EXTERNAL_DEPS,
   },
   'ewMessage-esm-dev': {
     entry: resolve('src/index.ts'),
@@ -41,6 +46,7 @@ const builds = {
     format: 'esm',
     env: 'development',
     banner,
+    external: EXTERNAL_DEPS,
   },
   'ewMessage-esm-build': {
     entry: resolve('src/index.ts'),
@@ -48,17 +54,27 @@ const builds = {
     format: 'esm',
     env: 'production',
     banner,
+    external: EXTERNAL_DEPS,
   },
 };
 function genConfig(name) {
   const opts = builds[name];
   const config = {
     input: opts.entry,
+    external: opts.external,
     plugins: [
       alias({
         entries: Object.assign({}, opts.alias),
       }),
-      ts(),
+      ts({
+        module: 'ESNext',
+        declaration: true,
+        declarationMap: false,
+        emitDeclarationOnly: false,
+        sourceMap: false,
+        noEmitOnError: false,
+        exclude: ['**/*.test.ts'],
+      }),
       node(),
     ].concat(opts.plugins || []),
     output: {

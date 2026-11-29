@@ -1,5 +1,5 @@
 /*!
- * ewMeassage.js v0.1.9
+ * ewMeassage.js v0.1.10
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
@@ -96,86 +96,256 @@
     const MESSAGE_DURATION_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Duration needs to be a positive number.`;
     const MESSAGE_DOCUMENT_WARNING = `${MESSAGE_WARNING_PREFIX}document is not available in the current environment.`;
 
-    const warn$1 = (...v) => console.warn(...v);
+    /*!
+     * @ew-color-picker/utils
+     * (c) 2024-2026 eveningwater(854806732@qq.com)
+     * Released under the MIT License.
+     */
+    /******************************************************************************
+    Copyright (c) Microsoft Corporation.
 
-    const isString = (v) => typeof v === "string";
-    const isNumber = (v) => typeof v === "number" && !Number.isNaN(v);
-    const isObject$1 = (v) => typeof v === "object" && !!v;
-    const isArray = (v) => Array.isArray(v);
-    const isFunction = (value) => typeof value === "function";
-    const isDev = () => !!true;
-    const isNodeContent = (v) => typeof Node !== "undefined" && v instanceof Node;
-    const isDom = (el) => {
+    Permission to use, copy, modify, and/or distribute this software for any
+    purpose with or without fee is hereby granted.
+
+    THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+    REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+    AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+    INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+    LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+    OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+    PERFORMANCE OF THIS SOFTWARE.
+    ***************************************************************************** */
+    /* global Reflect, Promise, SuppressedError, Symbol, Iterator */
+
+
+    var __assign = function() {
+        __assign = Object.assign || function __assign(t) {
+            for (var s, i = 1, n = arguments.length; i < n; i++) {
+                s = arguments[i];
+                for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p)) t[p] = s[p];
+            }
+            return t;
+        };
+        return __assign.apply(this, arguments);
+    };
+
+    typeof SuppressedError === "function" ? SuppressedError : function (error, suppressed, message) {
+        var e = new Error(message);
+        return e.name = "SuppressedError", e.error = error, e.suppressed = suppressed, e;
+    };
+
+    var _toString = Object.prototype.toString;
+    var _arrSlice = Array.prototype.slice;
+    var _hasOwn = Object.prototype.hasOwnProperty;
+
+    // 基础类型守卫函数
+    var isNull = function (v) { return v === null; };
+    var isString = function (v) { return typeof v === 'string'; };
+    // 排除 NaN 的数值判断，用于需要参与运算的场景
+    var isValidNumber = function (v) {
+        return typeof v === 'number' && !Number.isNaN(v);
+    };
+    var isFunction = function (v) { return typeof v === 'function'; };
+    // 对象类型守卫函数
+    var isShallowObject = function (v) {
+        return typeof v === 'object' && !isNull(v);
+    };
+    var isArray = function (v) {
+        return _toString.call(v).slice(8, -1).toLowerCase() === 'array';
+    };
+
+    var isBrowser = typeof window !== 'undefined';
+    var ua = isBrowser && navigator.userAgent.toLowerCase();
+    ua && ua.match(/(iPhone|iPod|Android|ios)/i);
+    var supportsPassive = false;
+    if (isBrowser) {
+        var EventName = 'test-passive';
+        try {
+            var opts = {};
+            Object.defineProperty(opts, 'passive', {
+                get: function () {
+                    supportsPassive = true;
+                },
+            }); // https://github.com/facebook/flow/issues/285
+            window.addEventListener(EventName, function () { }, opts);
+        }
+        catch (error) {
+            // 忽略错误，supportsPassive 保持为 false
+        }
+    }
+    function toArray(v) {
+        if (!isShallowObject(v)) {
+            return v;
+        }
+        if (Array.from) {
+            return Array.from(v);
+        }
+        else {
+            return _arrSlice.call(v);
+        }
+    }
+    /**
+     * 判断对象自身是否拥有某个属性
+     * @param v 目标对象
+     * @param prop 属性名
+     * @returns
+     */
+    var hasOwn$1 = function (v, prop) {
+        return _hasOwn.call(v, prop);
+    };
+    /**
+     * 把值包装成数组（数组原样返回）
+     * @param v 任意值
+     * @returns
+     */
+    var wrapperArrayValue = function (v) { return (isArray(v) ? v : [v]); };
+
+    var create = function (tag) { return document.createElement(tag); };
+    var createByTemplate = function (temp) {
+        return document
+            .createRange()
+            .createContextualFragment(temp);
+    };
+    var hasClass = function (el, className) {
+        var reg = new RegExp("(^|\\s)" + className + "(\\s|$)");
+        return reg.test(el.className);
+    };
+    var addClass = function (el, className) {
+        var classNames = normalizeClassName(className);
+        for (var _i = 0, classNames_1 = classNames; _i < classNames_1.length; _i++) {
+            var cls = classNames_1[_i];
+            if (cls && !hasClass(el, cls)) {
+                var newClass = el.className.split(" ").filter(Boolean);
+                newClass.push(cls);
+                el.className = newClass.join(" ");
+            }
+        }
+    };
+    var removeClass = function (el, className) {
+        var classNames = normalizeClassName(className).filter(function (cls) { return hasClass(el, cls); });
+        if (classNames.length === 0) {
+            return;
+        }
+        var reg = new RegExp("(^|\\s)(" + classNames.join("|") + ")(\\s|$)", "g");
+        el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
+    };
+    var isDom = function (el) {
+        // SSR 环境下没有 window/HTMLElement，直接返回 false
         if (typeof window === "undefined") {
             return false;
         }
-        return el instanceof HTMLElement ||
-            el instanceof HTMLCollection ||
-            el instanceof NodeList ||
-            (typeof el === 'object' && el !== null &&
-                'nodeType' in el && el.nodeType === 1);
-    };
-    const toArray = (v) => Array.from(v);
-    const hasOwn$1 = (v, prop) => Object.prototype.hasOwnProperty.call(v, prop);
-    const $$ = (v, el = document) => el.querySelectorAll(v);
-    const $ = (v, el = document) => el.querySelector(v);
-    const create = (v) => document.createElement(v);
-    const createElement = (temp) => document
-        .createRange()
-        .createContextualFragment(temp);
-    const wrapperArrayValue = (v) => (Array.isArray(v) ? v : [v]);
-    const addClass = (v, el) => el.classList.add(...wrapperArrayValue(v));
-    const hasClass = (v, el) => el.classList.contains(v);
-    const removeClass = (v, el) => el.classList.remove(...wrapperArrayValue(v));
-    const on = (element, type, handler, useCapture = false) => {
-        if (element && type && handler) {
-            element.addEventListener(type, handler, useCapture);
+        if (!el) {
+            return false;
         }
-    };
-    const off = (element, type, handler, useCapture = false) => {
-        if (element && type && handler) {
-            element.removeEventListener(type, handler, useCapture);
+        // 逐个判断构造函数是否存在：部分 Node/SSR 环境有 window 但没有
+        // HTMLCollection / NodeList 等 DOM 构造函数，直接 instanceof 会抛 ReferenceError
+        if (typeof HTMLElement !== "undefined" && el instanceof HTMLElement) {
+            return true;
         }
-    };
-    const isRemoveNode = (item) => isDom(item) &&
-        isDom(item.parentElement) &&
-        isFunction(item.parentElement.removeChild);
-    const removeNode = (item) => {
-        if (!item) {
-            return;
+        if (typeof HTMLCollection !== "undefined" && el instanceof HTMLCollection) {
+            return true;
         }
-        if (isRemoveNode(item)) {
-            item.parentElement?.removeChild(item);
+        if (typeof NodeList !== "undefined" && el instanceof NodeList) {
+            return true;
+        }
+        return typeof el === "object" && el.nodeType === 1;
+    };
+    var isNode = function (v) {
+        return typeof Node !== "undefined" && v instanceof Node;
+    };
+    // 归一化 className 选项：字符串或数组统一成类名列表
+    var normalizeClassName = function (className) {
+        if (!className)
+            return [];
+        return (isArray(className) ? className : [className]).filter(Boolean);
+    };
+    var $ = function (selector, el) {
+        if (el === void 0) { el = document; }
+        return el.querySelector(selector);
+    };
+    var $$ = function (selector, el) {
+        if (el === void 0) { el = document; }
+        return el.querySelectorAll(selector);
+    };
+    var removeElement = function (el) {
+        var _a;
+        if (el === null || el === void 0 ? void 0 : el.parentElement) {
+            (_a = el === null || el === void 0 ? void 0 : el.parentElement) === null || _a === void 0 ? void 0 : _a.removeChild(el);
         }
         else {
-            item.remove();
+            el === null || el === void 0 ? void 0 : el.remove();
         }
     };
+    // 是否可以通过父节点移除该元素
+    var isRemoveNode = function (el) {
+        return isDom(el) &&
+            isDom(el.parentElement) &&
+            isFunction(el.parentElement.removeChild);
+    };
+    var on = function (el, type, fn, options) {
+        // 元素、事件名、回调缺失时直接忽略，避免抛错
+        if (!el || !type || !fn) {
+            return;
+        }
+        // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认。
+        // 能传选项对象的运行环境必然支持 options 形态，不需要再走 supportsPassive 降级。
+        if (typeof options === "object" && options !== null) {
+            el.addEventListener(type, fn, __assign({ passive: false }, options));
+            return;
+        }
+        // 布尔值（或不传）保持旧行为；不支持 passive 的旧环境退化为 capture 布尔值
+        if (!supportsPassive) {
+            el.addEventListener(type, fn, !!options);
+            return;
+        }
+        el.addEventListener(type, fn, { passive: false, capture: !!options });
+    };
+    var off = function (el, type, fn, options) {
+        if (!el || !type || !fn) {
+            return;
+        }
+        // removeEventListener 只关心 capture，布尔值与选项对象都原样转发
+        el.removeEventListener(type, fn, options);
+    };
+
+    var ApplyOrder;
+    (function (ApplyOrder) {
+        ApplyOrder["Pre"] = "pre";
+        ApplyOrder["Post"] = "post";
+    })(ApplyOrder || (ApplyOrder = {}));
+
+    const warn$1 = (...v) => console.warn(...v);
+
+    // 包内 isShallowObject 与这里的 isObject 语义一致（含数组、排除 null），仅补上泛型守卫
+    const isObject$1 = (v) => isShallowObject(v);
+    // 包内 isDev 在构建期就把 true 折叠成了固定值（esm 恒 true、min 恒 false），
+    // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
+    const isDev = () => !!true;
 
     var util = /*#__PURE__*/Object.freeze({
         __proto__: null,
-        isString: isString,
-        isNumber: isNumber,
         isObject: isObject$1,
-        isArray: isArray,
-        isFunction: isFunction,
         isDev: isDev,
-        isNodeContent: isNodeContent,
-        isDom: isDom,
-        toArray: toArray,
-        hasOwn: hasOwn$1,
-        $$: $$,
         $: $,
-        create: create,
-        createElement: createElement,
-        wrapperArrayValue: wrapperArrayValue,
+        $$: $$,
         addClass: addClass,
+        create: create,
+        createElement: createByTemplate,
         hasClass: hasClass,
-        removeClass: removeClass,
-        on: on,
-        off: off,
+        hasOwn: hasOwn$1,
+        isArray: isArray,
+        isDom: isDom,
+        isFunction: isFunction,
+        isNodeContent: isNode,
         isRemoveNode: isRemoveNode,
-        removeNode: removeNode,
+        isString: isString,
+        isNumber: isValidNumber,
+        off: off,
+        on: on,
+        removeClass: removeClass,
+        removeNode: removeElement,
+        toArray: toArray,
+        wrapperArrayValue: wrapperArrayValue,
         warn: warn$1
     });
 
@@ -204,13 +374,13 @@
             }
             result.type = ewMessageEnumType.info;
         }
-        if (!isString(result.content) && !isNodeContent(result.content)) {
+        if (!isString(result.content) && !isNode(result.content)) {
             {
                 warn$1(MESSAGE_CONTENT_PARAM_WARNING);
             }
             result.content = "";
         }
-        if (!isNumber(result.duration) || result.duration < 0) {
+        if (!isValidNumber(result.duration) || result.duration < 0) {
             if (explicitDuration) {
                 warn$1(MESSAGE_DURATION_INVALID_WARNING);
             }
@@ -251,14 +421,14 @@
         result.showTypeIcon = !!result.showTypeIcon;
         result.clickToClose = !!result.clickToClose;
         result.pauseOnHover = !!result.pauseOnHover;
-        result.gap = isNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
+        result.gap = isValidNumber(result.gap) && result.gap >= 0 ? result.gap : defaultMessageOption.gap;
         result.maxCount =
-            isNumber(result.maxCount) && result.maxCount >= 0
+            isValidNumber(result.maxCount) && result.maxCount >= 0
                 ? Math.floor(result.maxCount)
                 : defaultMessageOption.maxCount;
-        result.zIndex = isNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
+        result.zIndex = isValidNumber(result.zIndex) ? result.zIndex : defaultMessageOption.zIndex;
         result.maxDuration =
-            isNumber(result.maxDuration) && result.maxDuration > 0
+            isValidNumber(result.maxDuration) && result.maxDuration > 0
                 ? result.maxDuration
                 : defaultMessageOption.maxDuration;
         result.prefix =
@@ -273,7 +443,7 @@
         return result;
     };
     const getOffsetTop = (top) => {
-        if (isNumber(top)) {
+        if (isValidNumber(top)) {
             return `${top}px`;
         }
         if (isString(top)) {
@@ -308,7 +478,7 @@
             callback?.(finalClassNames);
             return;
         }
-        finalClassNames.forEach((className) => addClass(className, el));
+        finalClassNames.forEach((className) => addClass(el, className));
         let finished = false;
         let timer = null;
         const finish = () => {
@@ -470,7 +640,7 @@
             const { startClassName, prefix } = this.options;
             if (startClassName.length > 0) {
                 handleAnimationNode(el, startClassName, prefix, [...utilAnimationAddClassNames], (res) => {
-                    res.forEach((className) => removeClass(className, el));
+                    res.forEach((className) => removeClass(el, className));
                 });
             }
             container.appendChild(el);
@@ -511,7 +681,7 @@
             this.applyBaseAttributes(el);
             const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
             if (showTypeIcon) {
-                el.appendChild(createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
+                el.appendChild(createByTemplate(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
             }
             el.appendChild(this.createContent());
             if (showClose) {
@@ -521,11 +691,11 @@
         }
         applyBaseAttributes(el) {
             const { prefix, type, center, position, zIndex } = this.options;
-            addClass([`${prefix}message`, `${prefix}message-${type}`], el);
+            addClass(el, [`${prefix}message`, `${prefix}message-${type}`]);
             if (center) {
-                addClass(`${prefix}message-center`, el);
+                addClass(el, `${prefix}message-center`);
             }
-            addClass(`${prefix}message-${position}`, el);
+            addClass(el, `${prefix}message-${position}`);
             el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
             el.setAttribute("role", type === "error" ? "alert" : "status");
             el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
@@ -534,11 +704,11 @@
         createContent() {
             const p = create("p");
             const { content, html } = this.options;
-            if (isNodeContent(content)) {
+            if (isNode(content)) {
                 p.appendChild(content);
             }
             else if (html) {
-                p.appendChild(createElement(content));
+                p.appendChild(createByTemplate(content));
             }
             else {
                 p.textContent = content;
@@ -549,11 +719,11 @@
             const { prefix, closeIcon: customCloseIcon } = this.options;
             const closeBtn = create("i");
             this.closeBtnEl = closeBtn;
-            addClass(`${prefix}message-close`, closeBtn);
+            addClass(closeBtn, `${prefix}message-close`);
             closeBtn.setAttribute("role", "button");
             closeBtn.setAttribute("tabindex", "0");
             closeBtn.setAttribute("aria-label", "Close");
-            closeBtn.appendChild(createElement(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
+            closeBtn.appendChild(createByTemplate(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
             this.closeHandler = (event) => {
                 event?.stopPropagation();
                 this.close([el], 0, false, "manual");
@@ -651,7 +821,7 @@
         removeMessage(el, animate, reason) {
             const finish = () => {
                 this.unbindInteractions();
-                removeNode(el);
+                removeElement(el);
                 if (this.el === el) {
                     this.el = null;
                     this.closeBtnEl = null;

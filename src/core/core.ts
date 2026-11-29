@@ -169,7 +169,7 @@ export class Message {
         prefix,
         [...utilAnimationAddClassNames],
         (res) => {
-          res.forEach((className) => removeClass(className, el));
+          res.forEach((className) => removeClass(el, className));
         }
       );
     }
@@ -241,13 +241,13 @@ export class Message {
   private applyBaseAttributes(el: HTMLElement) {
     const { prefix, type, center, position, zIndex } = this.options;
     addClass(
-      [`${prefix}message`, `${prefix}message-${type}`],
-      el
+      el,
+      [`${prefix}message`, `${prefix}message-${type}`]
     );
     if (center) {
-      addClass(`${prefix}message-center`, el);
+      addClass(el, `${prefix}message-center`);
     }
-    addClass(`${prefix}message-${position}`, el);
+    addClass(el, `${prefix}message-${position}`);
     el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
     el.setAttribute("role", type === "error" ? "alert" : "status");
     el.setAttribute(
@@ -274,7 +274,7 @@ export class Message {
     const { prefix, closeIcon: customCloseIcon } = this.options;
     const closeBtn = create("i");
     this.closeBtnEl = closeBtn;
-    addClass(`${prefix}message-close`, closeBtn);
+    addClass(closeBtn, `${prefix}message-close`);
     closeBtn.setAttribute("role", "button");
     closeBtn.setAttribute("tabindex", "0");
     closeBtn.setAttribute("aria-label", "Close");

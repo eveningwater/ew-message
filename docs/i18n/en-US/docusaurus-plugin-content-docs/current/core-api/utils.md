@@ -11,7 +11,7 @@ const util = ewMessage.util;
 // The following util refers to here
 ```
 
-The following is a description of some util functions. Please refer to the code for details.
+The following is a description of some util functions. Please refer to the code for details. All of them are provided by `@ew-color-picker/utils`, with a few wrapped for backward-compatible signatures.
 
 ## isFunction
 
@@ -129,16 +129,16 @@ This util function creates a DOM element by tag name, such as:
 
 ```ts
 const div = util.create('div');
-util.addClass('box', div);
+util.addClass(div, 'box');
 ```
 
 ## hasClass
 
-This util function checks whether an element contains a class name. The parameters are the class name and the element:
+This util function checks whether an element contains a class name. The parameters are the element and the class name:
 
 ```ts
 const app = util.$('#app');
-util.hasClass('app', app); // true or false
+util.hasClass(app, 'app'); // true or false
 ```
 
 ## removeNode
@@ -152,11 +152,11 @@ util.removeNode(app);
 
 ## addClass(new in 0.0.9)
 
-This util function adds class names to a DOM element. The first parameter accepts a string or a string array, and the second parameter is the element:
+This util function adds class names to a DOM element. The first parameter is the element, and the second one accepts a string or a string array:
 
 ```ts
-util.addClass('app', util.$('#app'));
-util.addClass(['app', 'active'], util.$('#app'));
+util.addClass(util.$('#app'), 'app');
+util.addClass(util.$('#app'), ['app', 'active']);
 // Add app and active to the element with id app
 ```
 
@@ -165,8 +165,8 @@ util.addClass(['app', 'active'], util.$('#app'));
 This util function removes class names from a DOM element. The parameters are the same as addClass:
 
 ```ts
-util.removeClass('app', util.$('#app'));
-util.removeClass(['app', 'active'], util.$('#app'));
+util.removeClass(util.$('#app'), 'app');
+util.removeClass(util.$('#app'), ['app', 'active']);
 // Remove app and active from the element with id app
 ```
 
