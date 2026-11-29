@@ -1,0 +1,5 @@
+/*!
+ * @ew-color-picker/utils
+ * (c) 2024-2026 eveningwater(854806732@qq.com)
+ * Released under the MIT License.
+ */
