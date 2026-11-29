@@ -14,7 +14,10 @@
           "builder": "@angular-devkit/build-angular:application",
           "options": {
             "baseHref": "./",
-            "outputPath": "../../gh-pages/angular-demo",
+            "outputPath": {
+              "base": "../../gh-pages/angular-demo",
+              "browser": ""
+            },
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
