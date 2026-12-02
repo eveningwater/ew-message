@@ -145,6 +145,15 @@
     };
 
     var isBrowser = typeof window !== 'undefined';
+    // 判断是否处于开发环境
+    // - UMD 产物：构建期把 true 折叠成常量，直接返回该常量
+    // - ESM 产物：不注入 true，由宿主打包器替换 "development" 后在运行期判断
+    // - 直接消费源码（true、process 都缺失）：按开发环境处理
+    var isDev$2 = function () {
+        {
+            return !!true;
+        }
+    };
     var ua = isBrowser && navigator.userAgent.toLowerCase();
     ua && ua.match(/(iPhone|iPod|Android|ios)/i);
     var supportsPassive = false;
@@ -208,13 +217,17 @@
     // 创建带图标与颜色的日志方法，前缀可定制，便于其他库复用同一套日志样式
     var createConsoleLogger = function (options) {
         if (options === void 0) { options = {}; }
-        var prefix = options.prefix, _a = options.timestamp, timestamp = _a === void 0 ? true : _a; options.dev;
+        var prefix = options.prefix, _a = options.timestamp, timestamp = _a === void 0 ? true : _a, _b = options.dev, dev = _b === void 0 ? true : _b;
         var logger = {};
         assertLists.forEach(function (key) {
             logger[key] = function () {
                 var v = [];
                 for (var _i = 0; _i < arguments.length; _i++) {
                     v[_i] = arguments[_i];
+                }
+                // 使用 isDev() 兼容直接消费源码、true 未定义的环境
+                if (dev && !isDev$2()) {
+                    return;
                 }
                 var head = [
                     STYLES[key].icon,
