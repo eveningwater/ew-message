@@ -1,8 +1,7 @@
-import { warn, setLogHandler } from '../logger';
+import { warn } from '../logger';
 
 describe('logger', () => {
   afterEach(() => {
-    setLogHandler(undefined);
     jest.restoreAllMocks();
     // @ts-ignore
     delete global.__DEV__;
@@ -30,19 +29,6 @@ describe('logger', () => {
 
     warn('[Message Warning]: test');
 
-    expect(warnSpy).not.toHaveBeenCalled();
-  });
-
-  test('支持替换自定义日志处理器', () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => { });
-    const handler = jest.fn();
-    // @ts-ignore
-    global.__DEV__ = true;
-
-    setLogHandler(handler);
-    warn('custom');
-
-    expect(handler).toHaveBeenCalledWith('custom', 'warn');
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });

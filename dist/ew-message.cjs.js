@@ -119,7 +119,7 @@ var util = /*#__PURE__*/Object.freeze({
 });
 
 // 复用 @ew-color-picker/utils 的样式日志（图标、颜色、时间戳），不带品牌前缀；
-// dev 传 false，是否输出由 ewMessage 自己的 isDev() 控制
+// 包内的 dev 判断会被构建期折叠，这里传 false 关掉，是否输出统一由 ewMessage 的 isDev() 控制
 utils.createConsoleLogger({ dev: false });
 
 const CSS_LENGTH_REGEXP = /^-?(?:\d+|\d*\.\d+)(px|%|rem|em|vh|vw|vmin|vmax|ex|ch)$/;
