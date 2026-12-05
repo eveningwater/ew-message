@@ -23,15 +23,12 @@ ewMessage.ewMessageEnumType = ewMessageEnumType;
 ewMessage.clearAll = (container?: string | HTMLElement) =>
   Message.clearAll(container);
 
-const { hasOwn, isObject, isDev } = util;
+const { hasOwn, isObject } = util;
 for (let key in typeMap) {
   ewMessage[key as ewMessageEnumType] = (option: ewMessageOption | string) => {
     const messageOption = normalizeOptions(option);
-    if (
-      isObject(option) &&
-      hasOwn(option, 'type') &&
-      isDev()
-    ) {
+    // 是否输出由 logger 内部的 isDev 判断
+    if (isObject(option) && hasOwn(option, 'type')) {
       warn(MESSAGE_TYPE_WARNING);
     }
     return new Message({ ...messageOption, type: key as ewMessageEnumType });

@@ -38,6 +38,8 @@ export declare class Message {
     private applyBaseAttributes;
     private createContent;
     private createCloseButton;
+    private createTypeIcon;
+    private createCloseIcon;
     private bindInteractions;
     private unbindInteractions;
     private startTimer;

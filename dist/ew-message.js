@@ -1,5 +1,5 @@
 /*!
- * ewMeassage.js v0.1.12
+ * ewMeassage.js v0.1.13
  * (c) 2023-2026 eveningwater 
  * Released under the MIT License.
  */
@@ -62,33 +62,9 @@
     const utilAnimationAddClassNames = Object.freeze(['fadeIn', 'scaleDown']);
     const baseTopUnit = 25;
 
-    // 图标缓存
-    const iconCache = new Map();
-    const createCachedIcon = (type, prefix, iconFn) => {
-        const key = `${type}_${prefix}`;
-        if (!iconCache.has(key)) {
-            iconCache.set(key, iconFn(prefix));
-        }
-        return iconCache.get(key);
-    };
-    const successIcon = (prefix) => `<svg t="1695191725930" class="${prefix}message-icon ${prefix}message-success-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4394" aria-hidden="true" focusable="false"><path d="M512 97.52381c228.912762 0 414.47619 185.563429 414.47619 414.47619s-185.563429 414.47619-414.47619 414.47619S97.52381 740.912762 97.52381 512 283.087238 97.52381 512 97.52381z m193.194667 218.331428L447.21981 581.315048l-103.936-107.812572-52.662858 50.761143 156.379429 162.230857 310.662095-319.683047-52.467809-50.956191z" p-id="4395" fill="currentColor"></path></svg>`;
-    const warningIcon = (prefix) => `<svg t="1695191794405" class="${prefix}message-icon ${prefix}message-warning-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5405" aria-hidden="true" focusable="false"><path d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448 448-200.6 448-448S759.4 64 512 64z m-32 232c0-4.4 3.6-8 8-8h48c4.4 0 8 3.6 8 8v272c0 4.4-3.6 8-8 8h-48c-4.4 0-8-3.6-8-8V296z m32 440c-26.5 0-48-21.5-48-48s21.5-48 48-48 48 21.5 48 48-21.5 48-48 48z" p-id="5406" fill="currentColor"></path></svg>`;
-    const errorIcon = (prefix) => `<svg t="1695191861829" class="${prefix}message-icon ${prefix}message-error-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="6407" aria-hidden="true" focusable="false"><path d="M512 64.303538c-247.25636 0-447.696462 200.440102-447.696462 447.696462 0 247.254314 200.440102 447.696462 447.696462 447.696462s447.696462-200.440102 447.696462-447.696462S759.25636 64.303538 512 64.303538zM710.491727 665.266709c12.491499 12.491499 12.489452 32.729425-0.002047 45.220924-6.246261 6.246261-14.429641 9.370415-22.611997 9.370415s-16.363689-3.121084-22.60995-9.366322L512 557.222971 358.730221 710.491727c-6.246261 6.246261-14.429641 9.366322-22.611997 9.366322s-16.365736-3.125177-22.611997-9.370415c-12.491499-12.491499-12.491499-32.729425 0-45.220924l153.268756-153.266709L313.50725 358.730221c-12.491499-12.491499-12.489452-32.729425 0.002047-45.220924s32.729425-12.495592 45.220924-0.004093l153.268756 153.268756 153.268756-153.268756c12.491499-12.491499 32.729425-12.487406 45.220924 0.004093s12.493545 32.729425 0.002047 45.220924L557.225017 512 710.491727 665.266709z" fill="currentColor" p-id="6408"></path></svg>`;
-    const infoIcon = (prefix) => `<svg t="1695191942528" class="${prefix}message-icon ${prefix}message-info-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="7731" id="mx_n_1695191942529" aria-hidden="true" focusable="false"><path d="M512 1024A512 512 0 1 1 512 0a512 512 0 0 1 0 1024zM448 448v384h128V448H448z m0-256v128h128V192H448z" fill="currentColor" p-id="7732"></path></svg>`;
-    const loadingIcon = (prefix) => `<svg viewBox="0 0 1024 1024" class="${prefix}message-icon ${prefix}message-loading-icon" focusable="false" data-icon="loading" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M988 548c-19.9 0-36-16.1-36-36 0-59.4-11.6-117-34.6-171.3a440.45 440.45 0 00-94.3-139.9 437.71 437.71 0 00-139.9-94.3C629 83.6 571.4 72 512 72c-19.9 0-36-16.1-36-36s16.1-36 36-36c69.1 0 136.2 13.5 199.3 40.3C772.3 66 827 103 874 150c47 47 83.9 101.8 109.7 162.7 26.7 63.1 40.2 130.2 40.2 199.3.1 19.9-16 36-35.9 36z"></path></svg>`;
-    const closeIcon = (prefix) => createCachedIcon('close', prefix, (p) => `<svg t="1690189203554" class="${p}message-close-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2272" fill="currentColor" aria-hidden="true" focusable="false"><path d="M504.224 470.288l207.84-207.84a16 16 0 0 1 22.608 0l11.328 11.328a16 16 0 0 1 0 22.624l-207.84 207.824 207.84 207.84a16 16 0 0 1 0 22.608l-11.328 11.328a16 16 0 0 1-22.624 0l-207.824-207.84-207.84 207.84a16 16 0 0 1-22.608 0l-11.328-11.328a16 16 0 0 1 0-22.624l207.84-207.824-207.84-207.84a16 16 0 0 1 0-22.608l11.328-11.328a16 16 0 0 1 22.624 0l207.824 207.84z" p-id="2273"></path></svg>`);
-    const typeIconMap = {
-        success: (prefix) => createCachedIcon('success', prefix, successIcon),
-        warning: (prefix) => createCachedIcon('warning', prefix, warningIcon),
-        info: (prefix) => createCachedIcon('info', prefix, infoIcon),
-        error: (prefix) => createCachedIcon('error', prefix, errorIcon),
-        loading: (prefix) => createCachedIcon('loading', prefix, loadingIcon)
-    };
-
     const MESSAGE_WARNING_PREFIX = '[Message Warning]: ';
     const MESSAGE_TYPE_WARNING = `${MESSAGE_WARNING_PREFIX}Message type need not to pass!`;
     const MESSAGE_CONTENT_PARAM_WARNING = `${MESSAGE_WARNING_PREFIX}Message need a value as content ,that is "content" property,otherwise Message will use the default content,that is empty string!`;
-    const MESSAGE_CONTAINER_WARNING = `${MESSAGE_WARNING_PREFIX}Can not find the dom element,make sure to pass a correct dom element`;
     const MESSAGE_REMOVE_CLASSNAME_WARNING = `${MESSAGE_WARNING_PREFIX}RemoveClassName needs to be a string array`;
     const MESSAGE_STAERT_CLASSNAME_WARNING = `${MESSAGE_WARNING_PREFIX}startClassName needs to be a string array`;
     const MESSAGE_TYPE_INVALID_WARNING = `${MESSAGE_WARNING_PREFIX}Unknown message type, fallback to "info".`;
@@ -145,33 +121,21 @@
     };
 
     var isBrowser = typeof window !== 'undefined';
+    // 运行期同时校验 window 与 document：SSR / 测试环境可能只移除了 document
+    var canUseDOM = function () {
+        return typeof window !== 'undefined' && typeof document !== 'undefined';
+    };
     // 判断是否处于开发环境
     // - UMD 产物：构建期把 true 折叠成常量，直接返回该常量
     // - ESM 产物：不注入 true，由宿主打包器替换 "development" 后在运行期判断
     // - 直接消费源码（true、process 都缺失）：按开发环境处理
-    var isDev$2 = function () {
+    var isDev$1 = function () {
         {
             return !!true;
         }
     };
     var ua = isBrowser && navigator.userAgent.toLowerCase();
     ua && ua.match(/(iPhone|iPod|Android|ios)/i);
-    var supportsPassive = false;
-    if (isBrowser) {
-        var EventName = 'test-passive';
-        try {
-            var opts = {};
-            Object.defineProperty(opts, 'passive', {
-                get: function () {
-                    supportsPassive = true;
-                },
-            }); // https://github.com/facebook/flow/issues/285
-            window.addEventListener(EventName, function () { }, opts);
-        }
-        catch (error) {
-            // 忽略错误，supportsPassive 保持为 false
-        }
-    }
 
     var assertLists = ['warn', 'error', 'log'];
     // 样式配置
@@ -204,7 +168,7 @@
     var formatArgs = function (type, head, args) {
         // 检查第一个参数是否已经包含 %c（表示已经有自定义样式）
         var firstArg = args[0];
-        var hasCustomStyle = typeof firstArg === 'string' && firstArg.includes('%c');
+        var hasCustomStyle = isString(firstArg) && firstArg.includes('%c');
         if (hasCustomStyle) {
             // 如果已经有自定义样式，只添加头部，不添加我们的样式
             return __spreadArray(["".concat(head, " ").concat(firstArg)], args.slice(1), true);
@@ -214,6 +178,35 @@
             return __spreadArray(["%c".concat(head), styleCss(type)], args, true);
         }
     };
+    // 格式化消息
+    var formatMessage = function (type) {
+        var args = [];
+        for (var _i = 1; _i < arguments.length; _i++) {
+            args[_i - 1] = arguments[_i];
+        }
+        var head = "".concat(STYLES[type].icon, " [ewColorPicker ").concat(type.toUpperCase(), "] ").concat(new Date().toLocaleTimeString());
+        return formatArgs(type, head, args);
+    };
+    var noop = function () { };
+    var assertObj = {
+        log: noop,
+        warn: noop,
+        error: noop
+    };
+    // 为每个方法添加样式，只在开发环境中启用
+    assertLists.forEach(function (key) {
+        assertObj[key] = function () {
+            var v = [];
+            for (var _i = 0; _i < arguments.length; _i++) {
+                v[_i] = arguments[_i];
+            }
+            if (isDev$1()) {
+                var formattedArgs = formatMessage.apply(void 0, __spreadArray([key], v, false));
+                console[key].apply(console, formattedArgs);
+            }
+        };
+    });
+    var warn$1 = assertObj.warn;
     // 创建带图标与颜色的日志方法，前缀可定制，便于其他库复用同一套日志样式
     var createConsoleLogger = function (options) {
         if (options === void 0) { options = {}; }
@@ -226,7 +219,7 @@
                     v[_i] = arguments[_i];
                 }
                 // 使用 isDev() 兼容直接消费源码、true 未定义的环境
-                if (dev && !isDev$2()) {
+                if (dev && !isDev$1()) {
                     return;
                 }
                 var head = [
@@ -244,12 +237,13 @@
     };
 
     var _toString = Object.prototype.toString;
-    var _arrSlice = Array.prototype.slice;
     var _hasOwn = Object.prototype.hasOwnProperty;
 
     // 基础类型守卫函数
     var isNull = function (v) { return v === null; };
+    var isUndefined = function (v) { return typeof v === 'undefined'; };
     var isString = function (v) { return typeof v === 'string'; };
+    var isNumber = function (v) { return typeof v === 'number'; };
     // 排除 NaN 的数值判断，用于需要参与运算的场景
     var isValidNumber = function (v) {
         return typeof v === 'number' && !Number.isNaN(v);
@@ -266,12 +260,7 @@
         if (!isShallowObject(v)) {
             return v;
         }
-        if (Array.from) {
-            return Array.from(v);
-        }
-        else {
-            return _arrSlice.call(v);
-        }
+        return Array.from(v);
     }
     /**
      * 判断对象自身是否拥有某个属性
@@ -318,9 +307,12 @@
         var reg = new RegExp("(^|\\s)(" + classNames.join("|") + ")(\\s|$)", "g");
         el.className = el.className.replace(reg, " ").replace(/\s+/g, " ").trim();
     };
+    var isHTMLElement = function (el) {
+        return typeof HTMLElement !== "undefined" && el instanceof HTMLElement;
+    };
     var isDom = function (el) {
         // SSR 环境下没有 window/HTMLElement，直接返回 false
-        if (typeof window === "undefined") {
+        if (!canUseDOM()) {
             return false;
         }
         if (!el) {
@@ -328,7 +320,7 @@
         }
         // 逐个判断构造函数是否存在：部分 Node/SSR 环境有 window 但没有
         // HTMLCollection / NodeList 等 DOM 构造函数，直接 instanceof 会抛 ReferenceError
-        if (typeof HTMLElement !== "undefined" && el instanceof HTMLElement) {
+        if (isHTMLElement(el)) {
             return true;
         }
         if (typeof HTMLCollection !== "undefined" && el instanceof HTMLCollection) {
@@ -341,6 +333,39 @@
     };
     var isNode = function (v) {
         return typeof Node !== "undefined" && v instanceof Node;
+    };
+    var baseSetStyle = function (el, property, value) {
+        var prop = property.startsWith('--') ? property : property.replace(/([A-Z])/g, '-$1').toLowerCase();
+        el.style.setProperty(prop, value);
+    };
+    var setStyle = function (el, style, value) {
+        if (style === void 0) { style = {}; }
+        if (isString(style) && !isUndefined(value)) {
+            var finalValue = isNumber(value) ? "".concat(value, "px") : value;
+            baseSetStyle(el, style, finalValue);
+        }
+        else if (Array.isArray(style)) {
+            style.forEach(function (_a) {
+                var prop = _a.prop, value = _a.value;
+                baseSetStyle(el, prop, value);
+            });
+        }
+        else {
+            // 处理CSS变量和普通样式
+            for (var _i = 0, _a = Object.entries(style); _i < _a.length; _i++) {
+                var _b = _a[_i], key = _b[0], value_1 = _b[1];
+                baseSetStyle(el, key, value_1);
+            }
+        }
+    };
+    var setAttr = function (el, values) {
+        if (!isShallowObject(values)) {
+            return;
+        }
+        for (var _i = 0, _a = Object.entries(values); _i < _a.length; _i++) {
+            var _b = _a[_i], key = _b[0], value = _b[1];
+            el.setAttribute(key, "".concat(value));
+        }
     };
     // 归一化 className 选项：字符串或数组统一成类名列表
     var normalizeClassName = function (className) {
@@ -371,20 +396,29 @@
             isDom(el.parentElement) &&
             isFunction(el.parentElement.removeChild);
     };
+    var checkContainer$1 = function (el, logger) {
+        var _a;
+        if (isString(el)) {
+            var element = $(el);
+            if (!element) {
+                ((_a = logger === null || logger === void 0 ? void 0 : logger.warn) !== null && _a !== void 0 ? _a : warn$1)("Cannot find element with selector: ".concat(el));
+                return document.body;
+            }
+            return element;
+        }
+        if (isHTMLElement(el)) {
+            return el;
+        }
+        return document.body;
+    };
     var on = function (el, type, fn, options) {
         // 元素、事件名、回调缺失时直接忽略，避免抛错
         if (!el || !type || !fn) {
             return;
         }
-        // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认。
-        // 能传选项对象的运行环境必然支持 options 形态，不需要再走 supportsPassive 降级。
-        if (typeof options === "object" && options !== null) {
+        // 传入选项对象时原样转发 signal / once / capture，仅对 passive 做显式默认
+        if (isShallowObject(options)) {
             el.addEventListener(type, fn, __assign({ passive: false }, options));
-            return;
-        }
-        // 布尔值（或不传）保持旧行为；不支持 passive 的旧环境退化为 capture 布尔值
-        if (!supportsPassive) {
-            el.addEventListener(type, fn, !!options);
             return;
         }
         el.addEventListener(type, fn, { passive: false, capture: !!options });
@@ -407,21 +441,20 @@
     const isObject$1 = (v) => isShallowObject(v);
     // 包内 isDev 在构建期就被折叠成了固定值（esm 恒 true、min 恒 false），
     // 这里保留运行时读取，跟随 ewMessage 自身的构建替换
-    const isDev$1 = () => !!true;
+    const isDev = () => !!true;
 
     var util = /*#__PURE__*/Object.freeze({
         __proto__: null,
         isObject: isObject$1,
-        isDev: isDev$1,
-        $: $,
+        isDev: isDev,
         $$: $$,
         addClass: addClass,
+        checkContainer: checkContainer$1,
         create: create,
         createElement: createByTemplate,
         hasClass: hasClass,
         hasOwn: hasOwn$1,
         isArray: isArray,
-        isDom: isDom,
         isFunction: isFunction,
         isNodeContent: isNode,
         isRemoveNode: isRemoveNode,
@@ -431,6 +464,8 @@
         on: on,
         removeClass: removeClass,
         removeNode: removeElement,
+        setAttr: setAttr,
+        setStyle: setStyle,
         toArray: toArray,
         wrapperArrayValue: wrapperArrayValue
     });
@@ -464,15 +499,11 @@
             Object.assign(result, option);
         }
         if (!isMessageType(result.type)) {
-            {
-                warn(MESSAGE_TYPE_INVALID_WARNING);
-            }
+            warn(MESSAGE_TYPE_INVALID_WARNING);
             result.type = ewMessageEnumType.info;
         }
         if (!isString(result.content) && !isNode(result.content)) {
-            {
-                warn(MESSAGE_CONTENT_PARAM_WARNING);
-            }
+            warn(MESSAGE_CONTENT_PARAM_WARNING);
             result.content = "";
         }
         if (!isValidNumber(result.duration) || result.duration < 0) {
@@ -482,18 +513,14 @@
             result.duration = defaultMessageOption.duration;
         }
         if (!isArray(result.removeClassName)) {
-            {
-                warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
-            }
+            warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
             result.removeClassName = [];
         }
         else {
             result.removeClassName = result.removeClassName.filter(isString);
         }
         if (!isArray(result.startClassName)) {
-            {
-                warn(MESSAGE_STAERT_CLASSNAME_WARNING);
-            }
+            warn(MESSAGE_STAERT_CLASSNAME_WARNING);
             result.startClassName = [];
         }
         else {
@@ -593,28 +620,12 @@
         // 兜底：宿主主题覆盖或移除动画时，避免节点永远无法移除
         timer = setTimeout(finish, ANIMATION_FALLBACK_DURATION);
     };
-    const getDocumentBody = () => {
+    const checkContainer = (el) => {
+        // 包内实现不处理 document 缺失的场景，SSR 下补一个更明确的错误
         if (typeof document === "undefined" || !document.body) {
             throw new Error(MESSAGE_DOCUMENT_WARNING);
         }
-        return document.body;
-    };
-    const checkContainer = (el) => {
-        if (isDom(el)) {
-            return el;
-        }
-        const body = getDocumentBody();
-        if (isString(el)) {
-            const container = $(el);
-            if (!container) {
-                {
-                    warn(MESSAGE_CONTAINER_WARNING);
-                }
-                return body;
-            }
-            return container;
-        }
-        return body;
+        return checkContainer$1(el, { warn });
     };
 
     const MESSAGE_HEIGHT_FALLBACK = 50;
@@ -718,7 +729,7 @@
                     const finalOffset = index === 0
                         ? base
                         : `calc(${base} + ${index * (height + gap)}px)`;
-                    node.style.setProperty(offsetVarName, finalOffset);
+                    setStyle(node, offsetVarName, finalOffset);
                 });
             };
             if (typeof requestAnimationFrame === "function" && typeof jest === "undefined") {
@@ -774,9 +785,9 @@
             el.innerHTML = "";
             this.closeBtnEl = null;
             this.applyBaseAttributes(el);
-            const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
+            const { showTypeIcon, showClose, typeIcon } = this.options;
             if (showTypeIcon) {
-                el.appendChild(createByTemplate(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix)));
+                el.appendChild(typeIcon ? createByTemplate(typeIcon) : this.createTypeIcon());
             }
             el.appendChild(this.createContent());
             if (showClose) {
@@ -791,10 +802,12 @@
                 addClass(el, `${prefix}message-center`);
             }
             addClass(el, `${prefix}message-${position}`);
-            el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
-            el.setAttribute("role", type === "error" ? "alert" : "status");
-            el.setAttribute("aria-live", type === "error" ? "assertive" : "polite");
-            el.setAttribute("aria-atomic", "true");
+            setStyle(el, this.cssVarName("z-index"), String(zIndex));
+            setAttr(el, {
+                role: type === "error" ? "alert" : "status",
+                "aria-live": type === "error" ? "assertive" : "polite",
+                "aria-atomic": "true",
+            });
         }
         createContent() {
             const p = create("p");
@@ -815,10 +828,8 @@
             const closeBtn = create("i");
             this.closeBtnEl = closeBtn;
             addClass(closeBtn, `${prefix}message-close`);
-            closeBtn.setAttribute("role", "button");
-            closeBtn.setAttribute("tabindex", "0");
-            closeBtn.setAttribute("aria-label", "Close");
-            closeBtn.appendChild(createByTemplate(customCloseIcon ? customCloseIcon : closeIcon(prefix)));
+            setAttr(closeBtn, { role: "button", tabindex: 0, "aria-label": "Close" });
+            closeBtn.appendChild(customCloseIcon ? createByTemplate(customCloseIcon) : this.createCloseIcon());
             this.closeHandler = (event) => {
                 event?.stopPropagation();
                 this.close([el], 0, false, "manual");
@@ -835,6 +846,19 @@
             on(closeBtn, "click", this.closeHandler);
             on(closeBtn, "keydown", this.keydownHandler);
             el.appendChild(closeBtn);
+        }
+        createTypeIcon() {
+            const { prefix, type } = this.options;
+            const icon = create("i");
+            addClass(icon, [`${prefix}message-icon`, `${prefix}message-${type}-icon`]);
+            icon.setAttribute("aria-hidden", "true");
+            return icon;
+        }
+        createCloseIcon() {
+            const icon = create("i");
+            addClass(icon, `${this.options.prefix}message-close-icon`);
+            icon.setAttribute("aria-hidden", "true");
+            return icon;
         }
         bindInteractions(el) {
             const { clickToClose, pauseOnHover } = this.options;
@@ -1028,13 +1052,12 @@
     ewMessage.Message = Message;
     ewMessage.ewMessageEnumType = ewMessageEnumType;
     ewMessage.clearAll = (container) => Message.clearAll(container);
-    const { hasOwn, isObject, isDev } = util;
+    const { hasOwn, isObject } = util;
     for (let key in typeMap) {
         ewMessage[key] = (option) => {
             const messageOption = normalizeOptions(option);
-            if (isObject(option) &&
-                hasOwn(option, 'type') &&
-                isDev()) {
+            // 是否输出由 logger 内部的 isDev 判断
+            if (isObject(option) && hasOwn(option, 'type')) {
                 warn(MESSAGE_TYPE_WARNING);
             }
             return new Message({ ...messageOption, type: key });

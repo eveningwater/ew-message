@@ -6,7 +6,6 @@ import {
   ewMessageResolvedOption
 } from "../const/options";
 import {
-  MESSAGE_CONTAINER_WARNING,
   MESSAGE_CONTENT_PARAM_WARNING,
   MESSAGE_DOCUMENT_WARNING,
   MESSAGE_DURATION_INVALID_WARNING,
@@ -16,12 +15,10 @@ import {
   MESSAGE_TYPE_INVALID_WARNING
 } from "../const/warn";
 import {
-  $,
   addClass,
+  checkContainer as utilsCheckContainer,
   hasOwn,
   isArray,
-  isDev,
-  isDom,
   isFunction,
   isNodeContent,
   isNumber,
@@ -60,46 +57,38 @@ export const normalizeOptions = (
   }
 
   if (!isMessageType(result.type)) {
-    if (isDev()) {
-      warn(MESSAGE_TYPE_INVALID_WARNING);
-    }
+    warn(MESSAGE_TYPE_INVALID_WARNING);
     result.type = ewMessageEnumType.info;
   }
 
   if (!isString(result.content) && !isNodeContent(result.content)) {
-    if (isDev()) {
-      warn(MESSAGE_CONTENT_PARAM_WARNING);
-    }
+    warn(MESSAGE_CONTENT_PARAM_WARNING);
     result.content = "";
   }
 
   if (!isNumber(result.duration) || result.duration < 0) {
-    if (isDev() && explicitDuration) {
+    if (explicitDuration) {
       warn(MESSAGE_DURATION_INVALID_WARNING);
     }
     result.duration = defaultMessageOption.duration;
   }
 
   if (!isArray(result.removeClassName)) {
-    if (isDev()) {
-      warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
-    }
+    warn(MESSAGE_REMOVE_CLASSNAME_WARNING);
     result.removeClassName = [];
   } else {
     result.removeClassName = result.removeClassName.filter(isString);
   }
 
   if (!isArray(result.startClassName)) {
-    if (isDev()) {
-      warn(MESSAGE_STAERT_CLASSNAME_WARNING);
-    }
+    warn(MESSAGE_STAERT_CLASSNAME_WARNING);
     result.startClassName = [];
   } else {
     result.startClassName = result.startClassName.filter(isString);
   }
 
   if (!isMessagePosition(result.position)) {
-    if (isDev() && result.position !== undefined) {
+    if (result.position !== undefined) {
       warn(MESSAGE_POSITION_INVALID_WARNING);
     }
     result.position = defaultMessageOption.position;
@@ -209,27 +198,10 @@ export const handleAnimationNode = (
   timer = setTimeout(finish, ANIMATION_FALLBACK_DURATION);
 };
 
-const getDocumentBody = (): HTMLElement => {
+export const checkContainer = (el?: string | HTMLElement): HTMLElement => {
+  // 包内实现不处理 document 缺失的场景，SSR 下补一个更明确的错误
   if (typeof document === "undefined" || !document.body) {
     throw new Error(MESSAGE_DOCUMENT_WARNING);
   }
-  return document.body;
-};
-
-export const checkContainer = (el?: string | HTMLElement): HTMLElement => {
-  if (isDom(el)) {
-    return el as HTMLElement;
-  }
-  const body = getDocumentBody();
-  if (isString(el)) {
-    const container = $(el);
-    if (!container) {
-      if (isDev()) {
-        warn(MESSAGE_CONTAINER_WARNING);
-      }
-      return body;
-    }
-    return container;
-  }
-  return body;
+  return utilsCheckContainer(el, { warn });
 };

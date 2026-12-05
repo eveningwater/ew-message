@@ -1,8 +1,24 @@
 @use 'sass:map';
 @use 'variable' as v;
 @use 'animation';
+@use 'icons';
 
 $vp: '--#{v.$prefix}message-';
+
+// 图标用 mask 渲染：矢量来自 data URI，颜色跟随 currentColor
+@mixin mask-icon($uri) {
+  #{$vp}icon-mask: url("#{$uri}");
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask-image: var(#{$vp}icon-mask);
+  mask-image: var(#{$vp}icon-mask);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
 
 @mixin styles($colors) {
   .#{v.$prefix}message {
@@ -39,7 +55,6 @@ $vp: '--#{v.$prefix}message-';
       height: var(#{$vp}icon-size);
       margin-right: 5px;
       flex-shrink: 0;
-      fill: currentColor;
       color: inherit;
     }
 
@@ -75,7 +90,7 @@ $vp: '--#{v.$prefix}message-';
       &-icon {
         width: 1em;
         height: 1em;
-        fill: currentColor;
+        @include mask-icon(icons.$close-icon);
       }
     }
 
@@ -89,6 +104,7 @@ $vp: '--#{v.$prefix}message-';
       #{$vp}color: #{map.get($colors, loadingColor)};
       &-icon {
         animation: #{v.$prefix}message-loading 1s infinite linear;
+        @include mask-icon(icons.$loading-icon);
       }
     }
 
@@ -96,18 +112,31 @@ $vp: '--#{v.$prefix}message-';
       #{$vp}bg: #{map.get($colors, successBgColor)};
       #{$vp}border-color: #{map.get($colors, successBorderColor)};
       #{$vp}color: #{map.get($colors, successColor)};
+      &-icon {
+        @include mask-icon(icons.$success-icon);
+      }
     }
 
     &-warning {
       #{$vp}bg: #{map.get($colors, warningBgColor)};
       #{$vp}border-color: #{map.get($colors, warningBorderColor)};
       #{$vp}color: #{map.get($colors, warningColor)};
+      &-icon {
+        @include mask-icon(icons.$warning-icon);
+      }
     }
 
     &-error {
       #{$vp}bg: #{map.get($colors, errorBgColor)};
       #{$vp}border-color: #{map.get($colors, errorBorderColor)};
       #{$vp}color: #{map.get($colors, errorColor)};
+      &-icon {
+        @include mask-icon(icons.$error-icon);
+      }
+    }
+
+    &-info-icon {
+      @include mask-icon(icons.$info-icon);
     }
   }
 

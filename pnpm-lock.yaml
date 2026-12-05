@@ -15,8 +15,8 @@ importers:
         specifier: ^7.25.2
         version: 7.29.7
       '@ew-color-picker/utils':
-        specifier: ^2.0.24
-        version: 2.0.24
+        specifier: ^2.0.25
+        version: 2.0.25
       '@rollup/plugin-alias':
         specifier: ^4.0.4
         version: 4.0.4(rollup@2.80.0)
@@ -1996,10 +1996,10 @@ packages:
     resolution: {integrity: sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@ew-color-picker/utils@2.0.24':
-    resolution: {integrity: sha512-OmO+cBu6H5Vx5Rb30pBPsvW7FJ6+ZuSxRrXfzi3qAnPlyWntUPd/SjKjqGUeaF7+cp0ssqg90wLrbcX9b1bj5g==}
+  '@ew-color-picker/utils@2.0.25':
+    resolution: {integrity: sha512-9O8Sqh4Po/zl2BUS4VFuK3Ra6ZQS9agfeQgRXKYi/CEmzyu0SrRgWucGmolqXhOuVuNe6EaJnUFzKjdPFnwf6Q==}
     peerDependencies:
-      '@ew-color-picker/core': ^2.0.24
+      '@ew-color-picker/core': ^2.0.25
     peerDependenciesMeta:
       '@ew-color-picker/core':
         optional: true
@@ -12638,7 +12638,7 @@ snapshots:
 
   '@eslint/js@8.57.1': {}
 
-  '@ew-color-picker/utils@2.0.24': {}
+  '@ew-color-picker/utils@2.0.25': {}
 
   '@hapi/hoek@9.3.0': {}
 

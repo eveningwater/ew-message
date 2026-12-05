@@ -2,7 +2,6 @@ import {
   utilAnimationAddClassNames,
   utilAnimationRemoveClassNames,
 } from "../const/config";
-import { closeIcon, typeIconMap } from "../const/icon";
 import {
   checkContainer,
   handleAnimationNode,
@@ -18,6 +17,8 @@ import {
   on,
   removeClass,
   removeNode,
+  setAttr,
+  setStyle,
   toArray,
 } from "../utils/util";
 import {
@@ -146,7 +147,7 @@ export class Message {
           index === 0
             ? base
             : `calc(${base} + ${index * (height + gap)}px)`;
-        node.style.setProperty(offsetVarName, finalOffset);
+        setStyle(node, offsetVarName, finalOffset);
       });
     };
 
@@ -224,11 +225,9 @@ export class Message {
     this.closeBtnEl = null;
     this.applyBaseAttributes(el);
 
-    const { prefix, showTypeIcon, showClose, typeIcon } = this.options;
+    const { showTypeIcon, showClose, typeIcon } = this.options;
     if (showTypeIcon) {
-      el.appendChild(
-        createElement(typeIcon ? typeIcon : typeIconMap[this.options.type](prefix))
-      );
+      el.appendChild(typeIcon ? createElement(typeIcon) : this.createTypeIcon());
     }
 
     el.appendChild(this.createContent());
@@ -248,13 +247,12 @@ export class Message {
       addClass(el, `${prefix}message-center`);
     }
     addClass(el, `${prefix}message-${position}`);
-    el.style.setProperty(this.cssVarName("z-index"), String(zIndex));
-    el.setAttribute("role", type === "error" ? "alert" : "status");
-    el.setAttribute(
-      "aria-live",
-      type === "error" ? "assertive" : "polite"
-    );
-    el.setAttribute("aria-atomic", "true");
+    setStyle(el, this.cssVarName("z-index"), String(zIndex));
+    setAttr(el, {
+      role: type === "error" ? "alert" : "status",
+      "aria-live": type === "error" ? "assertive" : "polite",
+      "aria-atomic": "true",
+    });
   }
 
   private createContent(): HTMLElement {
@@ -275,13 +273,9 @@ export class Message {
     const closeBtn = create("i");
     this.closeBtnEl = closeBtn;
     addClass(closeBtn, `${prefix}message-close`);
-    closeBtn.setAttribute("role", "button");
-    closeBtn.setAttribute("tabindex", "0");
-    closeBtn.setAttribute("aria-label", "Close");
+    setAttr(closeBtn, { role: "button", tabindex: 0, "aria-label": "Close" });
     closeBtn.appendChild(
-      createElement(
-        customCloseIcon ? customCloseIcon : closeIcon(prefix)
-      )
+      customCloseIcon ? createElement(customCloseIcon) : this.createCloseIcon()
     );
 
     this.closeHandler = (event?: Event) => {
@@ -302,6 +296,21 @@ export class Message {
     on(closeBtn, "click", this.closeHandler as EventListener);
     on(closeBtn, "keydown", this.keydownHandler as EventListener);
     el.appendChild(closeBtn);
+  }
+
+  private createTypeIcon(): HTMLElement {
+    const { prefix, type } = this.options;
+    const icon = create("i");
+    addClass(icon, [`${prefix}message-icon`, `${prefix}message-${type}-icon`]);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+  }
+
+  private createCloseIcon(): HTMLElement {
+    const icon = create("i");
+    addClass(icon, `${this.options.prefix}message-close-icon`);
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
   }
 
   private bindInteractions(el: HTMLElement) {

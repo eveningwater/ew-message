@@ -204,5 +204,6 @@ import ewMessage, {
 - 0.1.10: 内置工具函数统一改用 `@ew-color-picker/utils`，并将其改为 peer 依赖（破坏性变更：移除 `ewMessage.util`，工具函数请直接从 `@ew-color-picker/utils` 引入；`addClass`/`hasClass`/`removeClass` 参数顺序调整为「元素, 类名」）；default/theme-first/theme-second 三套主题样式恢复独立编译；npm 发布改用 `files` 白名单；构建改用 `@rollup/plugin-typescript`。
 - 0.1.11: 警告日志改走统一入口，复用 `@ew-color-picker/utils` 的样式日志（保留图标、颜色与时间戳，去掉品牌前缀），依赖升级到 `^2.0.18`；新增 GitHub Actions 打 tag 自动发布到 npm 的流程。
 - 0.1.12: UMD 主产物（`ew-message.js` / `ew-message.min.js`）继续内联 `@ew-color-picker/utils`，CDN 单文件用法无需任何改动；新增精简版 `ew-message.external.min.js`（14.89 kB），页面已引入 utils 时可选用以避免重复打包；ESM/CJS 仍保持外部依赖。
+- 0.1.13: 图标改用 CSS `mask-image`（data URI + `currentColor` 着色）渲染，替代 JS 内联 SVG，ESM 产物从 14.22 kB 降至 10.62 kB（gzip 5.24 → 3.81 kB）；`checkContainer`、`setStyle`、`setAttr` 统一改用 `@ew-color-picker/utils`（升级到 `^2.0.25`）；移除冗余 `isDev` 判断与死代码；npm 发布包只保留压缩产物（包体积 42.7 → 26.9 kB）。注意：图标节点由 `<svg>` 变为 `<i>`（类名不变），`ew-message.js` / `ew-message.esm.js` 不再发布到 npm。
 
 更多详情参阅文档官网介绍[ew-message](https://eveningwater.github.io/ew-message/)。

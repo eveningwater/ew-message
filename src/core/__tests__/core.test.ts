@@ -1,5 +1,4 @@
 import { Message } from '../core';
-import { closeIcon } from '../../const/icon';
 import type { ewMessageOption } from '../../const/options';
 
 const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -28,7 +27,7 @@ describe('Message', () => {
             content: 'Test message',
             showClose: true,
             showTypeIcon: true,
-            closeIcon: closeIcon('ew-'),
+            closeIcon: '<svg class="custom-close-icon"></svg>',
             ...options,
         });
 

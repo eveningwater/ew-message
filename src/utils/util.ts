@@ -2,15 +2,14 @@ import { isShallowObject } from "@ew-color-picker/utils";
 
 // 工具函数统一由 @ew-color-picker/utils 提供，这里只做导出名兼容
 export {
-  $,
   $$,
   addClass,
+  checkContainer,
   create,
   createByTemplate as createElement,
   hasClass,
   hasOwn,
   isArray,
-  isDom,
   isFunction,
   isNode as isNodeContent,
   isRemoveNode,
@@ -20,6 +19,8 @@ export {
   on,
   removeClass,
   removeElement as removeNode,
+  setAttr,
+  setStyle,
   toArray,
   wrapperArrayValue
 } from "@ew-color-picker/utils";
